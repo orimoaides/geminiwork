@@ -94,10 +94,19 @@ Geminiが作り話をしても、検査で赤くなります。人は赤いと�
 
 **登録の方法（どちらか）**
 
-- スキルとして登録する: Geminiのウェブ版で カスタマイズ → スキル → 作成 を開き、`gemini-skill/site-change-request-triage/SKILL.md` をアップロードする。アップロードが選べない場合は「手動で作成」を選び、名前に `site-change-request-triage`、説明と指示に `SKILL.md` の該当部分を貼る。
+- スキルとして登録する（おすすめ）:
+  1. Geminiのウェブ版で、左のメニューの「カスタマイズ」を開き、上のタブから「スキル」を選ぶ（直接開くなら `https://gemini.google.com/customize/skills`）。
+  2. 右上の「作成 ▾」を押すと「Gemini で作成／手動で作成／アップロード」の3つが出るので、「アップロード」を選ぶ。
+  3. 「スキルをアップロード」の窓に、フォルダ `gemini-skill/site-change-request-triage` を丸ごとドラッグする（中の `SKILL.md` だけでもよい）。「続ける」を押し、次の画面の案内に沿って保存する（「続ける」より先の画面は、こちらでは見ていません）。
+     - 窓に書かれている条件は「スキル名は kebab-case」「メインフォルダに SKILL.md を含める」の2つ。このリポジトリのフォルダはどちらも満たしています。
+  4. アップロードがうまくいかない場合は「手動で作成」を選ぶ。入力欄は「名前」「説明」「カスタム指示」の3つ。
+     - 名前: `site-change-request-triage`
+     - 説明: `SKILL.md` の先頭にある `description:` の文
+     - カスタム指示: `SKILL.md` の2本目の `---` より下の全文
+     - 右上の「作成」で保存する。
 - Gemとして登録する（会社のアカウントでスキルがまだ使えない場合）: 新しいGemを作り、`SKILL.md` の2本目の `---` より下の全文をカスタム指示に貼る。
 
-登録の画面はこちらでは操作していません。上の手順はGoogleの公式ヘルプに基づくもので、画面の文言は実際と違う可能性があります。
+上のメニュー名と入力欄の名前は、2026-12-04 に個人アカウントのウェブ版で実際の画面を開いて確かめたものです。保存までは行っていません（アップロードの窓と手動作成の画面を開いて閉じただけ）。会社のアカウントでは、管理者の設定によって「スキル」のタブが出ない可能性があります。その場合はすぐ上のGemか、指示文を直接貼る方法（`tests/make-prompt.js`）を使ってください。
 
 出典: [Gemからスキルへの移行について（Geminiヘルプ）](https://support.google.com/gemini/answer/18560919)、[スキルの紹介（Google公式ブログ）](https://blog.google/products-and-platforms/products/gemini/automate-tasks-with-skills/)、[Workspace向けのスキル提供](https://workspaceupdates.googleblog.com/2026/09/skills-gemini-app-workspace.html)、[スキルの共有とファイル追加](https://workspaceupdates.googleblog.com/2026/11/share-skills-add-files-from-Drive-Notebook-Photos-to-skills-Gemini-app.html)、[管理者向けの移行案内](https://knowledge.workspace.google.com/p/gems-migration)
 
