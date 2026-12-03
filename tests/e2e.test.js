@@ -43,7 +43,7 @@ function findChromium() {
   await ui.setInputFiles('#f1', path.join(DEMO, 'capture_pc.json'));
   await ui.setInputFiles('#f2', path.join(DEMO, 'request-demo.' + kind));
   await ui.waitForSelector('#s1.done'); await ui.waitForSelector('#s2.done, #s2.bad');
-  await ui.fill('#gem', fs.readFileSync(path.join(DEMO, 'gem-output.json'), 'utf8'));
+  await ui.fill('#gem', fs.readFileSync(process.env.GEM_OUTPUT || path.join(DEMO, 'gem-output.json'), 'utf8'));
   const st2 = await ui.textContent('#st2');
   const reqText = await ui.inputValue('#req');
   console.log(st2);

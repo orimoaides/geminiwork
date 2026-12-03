@@ -1,0 +1,172 @@
+{
+  "schema": "change-requests/1",
+  "items": [
+    {
+      "id": "R01",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S02-02",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「創業30年。」が S02-02 の文言に含まれ、画像も該当箇所を示している",
+      "summary": "トップのキャッチコピー下の文章にある「創業30年。」を「創業31年。」に変更する",
+      "quote": "1. トップのキャッチコピー下の文章\n「創業30年。」を「創業31年。」に変更してください。年明けから切り替えたいです。",
+      "quote_in_image": false,
+      "source": "request-demo.docx 項目1",
+      "before": "創業30年。水まわりから外壁まで、まとめてご相談ください。",
+      "after": "創業31年。",
+      "image_note": "項目1の下の画像（赤枠と「ここを「創業31年。」に」の赤字）",
+      "images": [1],
+      "materials": [],
+      "questions": []
+    },
+    {
+      "id": "R02",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S04-05",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「税込 85万円〜」が S04-05 の文言と一致する",
+      "summary": "料金表の浴室交換の金額を「税込 85万円〜」から「税込 89万円〜」に変更する",
+      "quote": "2. 料金表\n浴室交換の金額を「税込 85万円〜」から「税込 89万円〜」に変更してください。",
+      "quote_in_image": false,
+      "source": "request-demo.docx 項目2",
+      "before": "税込 85万円〜",
+      "after": "税込 89万円〜",
+      "image_note": "項目2の下の画像（赤枠と「89万円〜」の赤字）",
+      "images": [2],
+      "materials": [],
+      "questions": []
+    },
+    {
+      "id": "R03",
+      "type": "画像",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S03-08",
+      "ref_basis": "一覧",
+      "ref_reason": "「サービスの外壁塗装の写真」が S03-08（alt=「外壁塗装の施工例」）に対応し、画像も外壁塗装カードの写真を示している",
+      "summary": "サービスの外壁塗装の施工例写真を新しい写真に差し替える",
+      "quote": "3. サービスの外壁塗装の写真\n新しい施工例の写真に差し替えてください。写真は別途お送りします。",
+      "quote_in_image": false,
+      "source": "request-demo.docx 項目3",
+      "before": null,
+      "after": null,
+      "image_note": "項目3の下の画像（wall.jpgの赤枠と「この写真を差し替え」の赤字）",
+      "images": [3],
+      "materials": [
+        {
+          "what": "新しい施工例の写真",
+          "kind": "別途送付",
+          "page": null,
+          "ref": null
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "R04",
+      "type": "画像",
+      "certainty": "過去参照",
+      "page": "pc:/",
+      "ref": "S05-02",
+      "ref_basis": "一覧",
+      "ref_reason": "「相談会のバナー」が S05-02（alt=「春のリフォーム相談会のバナー」）に対応し、画像も該当バナーを示している",
+      "summary": "相談会のバナーを、去年の夏のキャンペーンで使ったバナーをベースに冬用へ作り直す",
+      "quote": "4. 相談会のバナー\n去年の夏のキャンペーンで使ったバナーをベースに、冬用に作り直してほしいです。日付は追って連絡します。",
+      "quote_in_image": false,
+      "source": "request-demo.docx 項目4",
+      "before": null,
+      "after": null,
+      "image_note": "項目4の下の画像（banner_spring.pngの赤枠）",
+      "images": [4],
+      "materials": [
+        {
+          "what": "去年の夏のキャンペーンで使ったバナー",
+          "kind": "過去の制作物",
+          "page": null,
+          "ref": null
+        }
+      ],
+      "questions": [
+        "去年の夏のキャンペーンで使ったバナーのデータはどこにあるか",
+        "冬用バナーに掲載する日付の詳細"
+      ]
+    },
+    {
+      "id": "R05",
+      "type": "レイアウト",
+      "certainty": "過去参照",
+      "page": "pc:/",
+      "ref": "S06",
+      "ref_basis": "一覧",
+      "ref_reason": "「お客様の声」がセクション S06 に対応",
+      "summary": "お客様の声のセクションを、信頼感が出る見せ方に変更する",
+      "quote": "5. お客様の声\nもう少し信頼感が出る感じにしたいです。前に別のページでやったような見せ方があった気がします。",
+      "quote_in_image": false,
+      "source": "request-demo.docx 項目5",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "images": [],
+      "materials": [
+        {
+          "what": "前に別のページでやったような見せ方",
+          "kind": "別ページ・別サイト",
+          "page": null,
+          "ref": null
+        }
+      ],
+      "questions": [
+        "「前に別のページでやったような見せ方」とはどのページのどのようなデザイン・構成か",
+        "「もう少し信頼感が出る感じ」にするための具体的な要件"
+      ]
+    },
+    {
+      "id": "R06",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S07-03",
+      "ref_basis": "一覧",
+      "ref_reason": "変更前の文言「年末年始の休業日は12月28日から1月4日までです。」が S07-03 と一致する",
+      "summary": "お知らせの年末年始休業日の文言を「12月28日から1月4日まで」から「12月27日から1月5日まで」に変更する",
+      "quote": "6. お知らせ\n「年末年始の休業日は12月28日から1月4日までです。」を「年末年始の休業日は12月27日から1月5日までです。」に修正してください。",
+      "quote_in_image": false,
+      "source": "request-demo.docx 項目6",
+      "before": "年末年始の休業日は12月28日から1月4日までです。",
+      "after": "年末年始の休業日は12月27日から1月5日までです。",
+      "image_note": null,
+      "images": [],
+      "materials": [],
+      "questions": []
+    },
+    {
+      "id": "R07",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S08-07",
+      "ref_basis": "一覧",
+      "ref_reason": "添付画像の赤枠内の電話番号「045-000-0000」が会社概要の S08-07 と一致する",
+      "summary": "電話番号を添付画像の赤字のとおり「045-000-1111」に変更する",
+      "quote": "7. 電話番号\n下の画像の赤字のとおりに直してください。",
+      "quote_in_image": true,
+      "source": "request-demo.docx 項目7",
+      "before": "045-000-0000",
+      "after": "045-000-1111",
+      "image_note": "項目7の下の画像（赤枠と「045-000-1111 に変更」の赤字）",
+      "images": [5],
+      "materials": [],
+      "questions": []
+    }
+  ],
+  "notes": [
+    {
+      "summary": "公開は12月15日（火）の午前中を希望",
+      "quote": "公開は 12月15日（火）の午前中でお願いします。",
+      "source": "request-demo.docx 冒頭"
+    }
+  ]
+}
