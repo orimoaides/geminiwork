@@ -1,0 +1,73 @@
+<style>
+  body { margin: 0; padding: 14px; font: 12px/1.6 Inter, -apple-system, "Hiragino Sans", sans-serif; color: #1f2a37; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  label small { font-weight: 400; color: #5b6776; }
+  textarea { width: 100%; box-sizing: border-box; height: 96px; font: 11px/1.5 ui-monospace, Menlo, monospace; border: 1px solid #b8c0cc; border-radius: 6px; padding: 8px; resize: vertical; }
+  input[type=file] { width: 100%; }
+  .row { display: flex; gap: 8px; margin-top: 14px; }
+  button { flex: 1; font: inherit; padding: 9px; border-radius: 6px; border: 1px solid #0b5cab; background: #0b5cab; color: #fff; cursor: pointer; }
+  button.sub { background: #fff; color: #0b5cab; }
+  button:disabled { opacity: .5; cursor: default; }
+  pre { margin: 12px 0 0; padding: 10px; background: #f4f6f8; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font: 11px/1.6 ui-monospace, Menlo, monospace; max-height: 190px; overflow: auto; }
+</style>
+<label>① キャプチャのバンドル <small>Chrome拡張で保存した .json（複数可）</small></label>
+<input type="file" id="files" accept=".json,application/json" multiple>
+<label>② Geminiの出力 <small>JSONをそのまま貼る</small></label>
+<textarea id="gem" placeholder='{ "schema": "change-requests/1", "items": [ ... ] }'></textarea>
+<label>③ 依頼書の本文 <small>任意。元ファイルから直接コピーして貼ると、引用の照合と抜け漏れ検出が効く</small></label>
+<textarea id="req" placeholder="PDFやExcelから文章をそのままコピーして貼る（Geminiの出力を貼らないこと）"></textarea>
+<div class="row">
+  <button id="check" class="sub">照合だけ行う</button>
+  <button id="build">ボードを生成</button>
+</div>
+<pre id="report">ここに照合結果が出ます。</pre>
+<script>
+  var report = document.getElementById('report');
+  var buttons = [document.getElementById('check'), document.getElementById('build')];
+
+  function readJson(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        try { resolve(JSON.parse(fr.result)); } catch (e) { reject(new Error(file.name + ' を読めません: ' + e.message)); }
+      };
+      fr.onerror = function () { reject(new Error(file.name + ' を読めません')); };
+      fr.readAsText(file);
+    });
+  }
+  function toBytes(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function run(type) {
+    var files = Array.prototype.slice.call(document.getElementById('files').files);
+    var gemText = document.getElementById('gem').value;
+    if (!files.length) { report.textContent = '① のバンドルを選んでください。'; return; }
+    if (!gemText.trim()) { report.textContent = '② にGeminiの出力を貼ってください。'; return; }
+    buttons.forEach(function (b) { b.disabled = true; });
+    report.textContent = '処理中…';
+    Promise.all(files.map(readJson)).then(function (loaded) {
+      var bundles = [], tiles = [];
+      loaded.forEach(function (b) {
+        if (!b || b.schema !== 'site-capture/1' || !Array.isArray(b.sections)) throw new Error('キャプチャのバンドルではないファイルが含まれています。');
+        tiles.push(type === 'build' ? b.tiles.map(function (t) { return { y: t.y, h: t.h, bytes: toBytes(t.png) }; }) : []);
+        bundles.push({ pageKey: b.pageKey, url: b.url, title: b.title, capturedAt: b.capturedAt, page: b.page, sections: b.sections });
+      });
+      parent.postMessage({ pluginMessage: { type: type, bundles: bundles, tiles: tiles, gemText: gemText, requestText: document.getElementById('req').value } }, '*');
+    }).catch(function (e) {
+      report.textContent = 'エラー: ' + e.message;
+      buttons.forEach(function (b) { b.disabled = false; });
+    });
+  }
+
+  document.getElementById('check').addEventListener('click', function () { run('check'); });
+  document.getElementById('build').addEventListener('click', function () { run('build'); });
+  window.onmessage = function (e) {
+    var m = e.data && e.data.pluginMessage;
+    if (!m) return;
+    report.textContent = m.report;
+    buttons.forEach(function (b) { b.disabled = false; });
+  };
+</script>

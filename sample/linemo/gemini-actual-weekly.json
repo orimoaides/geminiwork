@@ -1,0 +1,107 @@
+{
+  "schema": "change-requests/1",
+  "items": [
+    {
+      "id": "R01",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S04-15",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「2026/11/23〜12/6」が S04-15 の文言「開催中2026/11/23〜12/6」と一致",
+      "summary": "週替わり特典の期間「2026/11/23〜12/6」を「2026/12/7〜12/13」に変更",
+      "quote": "(1) 週替わり特典の期間\n現在「2026/11/23〜12/6」となっている箇所を「2026/12/7〜12/13」にしてください。",
+      "quote_in_image": false,
+      "source": "request-weekly.txt 変更内容(1)",
+      "before": "開催中2026/11/23〜12/6",
+      "after": "2026/12/7〜12/13",
+      "image_note": null,
+      "questions": []
+    },
+    {
+      "id": "R02",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S04-14",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「毎週変わる11月のおトク」が S04-14 の文言と一致",
+      "summary": "見出し「毎週変わる11月のおトク」を「毎週変わる12月のおトク」に変更",
+      "quote": "(2) 見出し\n「毎週変わる11月のおトク」を「毎週変わる12月のおトク」に変更してください。",
+      "quote_in_image": false,
+      "source": "request-weekly.txt 変更内容(2)",
+      "before": "毎週変わる11月のおトク",
+      "after": "毎週変わる12月のおトク",
+      "image_note": null,
+      "questions": []
+    },
+    {
+      "id": "R03",
+      "type": "画像",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S04-18",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「通常特典プラス8,000円相当」が S04-18（alt=「通常特典プラス8,000円相当」）と一致",
+      "summary": "ベストプランVの「通常特典プラス8,000円相当」の画像をプラス10,000円相当の画像に差し替える",
+      "quote": "(3) 週替わり特典の金額\nベストプランVの「通常特典プラス8,000円相当」の画像を、プラス10,000円相当の画像に差し替えてください。画像は別途お送りします。",
+      "quote_in_image": false,
+      "source": "request-weekly.txt 変更内容(3)",
+      "before": "通常特典プラス8,000円相当",
+      "after": null,
+      "image_note": "別途送付予定（未添付）",
+      "questions": []
+    },
+    {
+      "id": "R04",
+      "type": "画像",
+      "certainty": "過去参照",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S02-01",
+      "ref_basis": "一覧",
+      "ref_reason": "「メインビジュアル」が S02-01（file=mv.webp）に対応",
+      "summary": "メインビジュアルを前回の年末のときと同じ雰囲気のものに戻す",
+      "quote": "(5) メインビジュアル\n前回の年末のときと同じ雰囲気のものに戻せますか？",
+      "quote_in_image": false,
+      "source": "request-weekly.txt 変更内容(5)",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "questions": [
+        "前回の年末に使用したメインビジュアルのデータはどこにあるか",
+        "今回の日程や特典内容に合わせてテキストやデザインの調整が必要か"
+      ]
+    },
+    {
+      "id": "R05",
+      "type": "その他",
+      "certainty": "抽象",
+      "page": null,
+      "ref": null,
+      "ref_basis": null,
+      "ref_reason": "「ほかにも古い日付が残っているところ」と対象箇所が具体的に特定されていないため",
+      "summary": "ほかにも古い日付が残っているところがあれば合わせて直す",
+      "quote": "■ その他\nほかにも古い日付が残っているところがあれば、合わせて直してください。",
+      "quote_in_image": false,
+      "source": "request-weekly.txt その他",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "questions": [
+        "古い日付が残っている箇所（例：S06-03の「12月6日（日）まで増額中」バナーなど）も変更対象か、その場合の変更内容はどうするか"
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "summary": "公開は 2026/12/7（月）10:00",
+      "quote": "■ 公開日時\n2026/12/7（月）10:00 に公開をお願いします。",
+      "source": "request-weekly.txt 公開日時"
+    },
+    {
+      "summary": "※1、※2の注釈は今週も変更なし",
+      "quote": "(4) 注釈\n※1、※2の注釈は今週も変更なしで問題ありません。",
+      "source": "request-weekly.txt 変更内容(4)"
+    }
+  ]
+}

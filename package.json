@@ -1,0 +1,10 @@
+{
+  "name": "change-request-flow",
+  "private": true,
+  "scripts": {
+    "test": "node tests/capture.test.js && node tests/core.test.js && node tests/board-preview.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "サイトキャプチャ（修正指示ボード用）",
+  "version": "0.1.0",
+  "description": "開いているページの丸ごとスクショとセクション一覧を書き出します。外部への送信は行いません。",
+  "permissions": ["debugger"],
+  "action": { "default_title": "ページをキャプチャ", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" }
+}

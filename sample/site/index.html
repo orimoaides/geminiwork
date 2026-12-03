@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あおぞら工務店（検証用ダミーサイト）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; color: #1f2a37; line-height: 1.8; }
+  .site-header { position: fixed; top: 0; left: 0; right: 0; height: 72px; background: #fff; border-bottom: 1px solid #d9dee5; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; z-index: 10; }
+  .site-header .logo { font-weight: 700; font-size: 20px; color: #0b5cab; }
+  .site-header nav a { margin-left: 28px; color: #1f2a37; text-decoration: none; font-size: 14px; }
+  .btn { display: inline-block; background: #e8590c; color: #fff; padding: 14px 32px; border-radius: 4px; text-decoration: none; font-weight: 700; }
+  .hero { margin-top: 72px; height: 620px; background: #dbeafe; display: flex; align-items: center; padding: 0 80px; }
+  .hero h1 { font-size: 44px; line-height: 1.4; margin: 0 0 16px; }
+  .hero p { font-size: 18px; margin: 0 0 28px; }
+  section { padding: 96px 80px; }
+  section h2 { font-size: 30px; margin: 0 0 40px; text-align: center; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .card { border: 1px solid #d9dee5; border-radius: 8px; overflow: hidden; background: #fff; }
+  .card img { width: 100%; height: 220px; display: block; object-fit: cover; }
+  .card .body { padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 20px; }
+  .alt { background: #f4f6f8; }
+  table { width: 100%; max-width: 900px; margin: 0 auto; border-collapse: collapse; background: #fff; }
+  th, td { border: 1px solid #d9dee5; padding: 18px 24px; text-align: left; }
+  th { background: #eef2f6; width: 30%; }
+  .voices { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1000px; margin: 0 auto; }
+  .voice { background: #fff; border-left: 4px solid #0b5cab; padding: 24px 28px; }
+  .news { max-width: 900px; margin: 0 auto; padding: 0; list-style: none; }
+  .news li { border-bottom: 1px solid #d9dee5; padding: 20px 0; display: flex; gap: 24px; }
+  .news time { color: #5b6776; flex: none; }
+  .campaign { background: #fff4e6; text-align: center; }
+  .campaign img { width: 880px; max-width: 100%; height: 260px; }
+  .contact { background: #0b5cab; color: #fff; text-align: center; }
+  .contact h2 { color: #fff; }
+  .site-footer { background: #1f2a37; color: #cbd5e1; padding: 56px 80px; font-size: 13px; }
+  .site-footer a { color: #cbd5e1; margin-right: 24px; }
+  @media (max-width: 700px) {
+    .site-header { padding: 0 16px; } .site-header nav { display: none; }
+    .hero { padding: 0 20px; height: 520px; } .hero h1 { font-size: 28px; }
+    section { padding: 56px 20px; } .cards, .voices { grid-template-columns: 1fr; }
+    .site-footer { padding: 40px 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrapper">
+  <header class="site-header">
+    <div class="logo">あおぞら工務店</div>
+    <nav aria-label="グローバルナビ">
+      <a href="#service">サービス</a><a href="#price">料金</a><a href="#voice">お客様の声</a><a href="#news">お知らせ</a><a href="#company">会社概要</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>暮らしに寄り添う、<br>地域密着のリフォーム</h1>
+        <p>創業30年。水まわりから外壁まで、まとめてご相談ください。</p>
+        <a class="btn" href="#contact">無料で相談する</a>
+      </div>
+    </div>
+
+    <section id="service">
+      <h2>サービス</h2>
+      <div class="cards">
+        <div class="card">
+          <img alt="キッチンリフォームの施工例" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Crect width='400' height='220' fill='%2393c5fd'/%3E%3Ctext x='200' y='118' font-size='22' text-anchor='middle' fill='%231e3a8a'%3Ekitchen.jpg%3C/text%3E%3C/svg%3E">
+          <div class="body"><h3>キッチン</h3><p>最短3日で施工。対面式への変更もおまかせください。</p></div>
+        </div>
+        <div class="card">
+          <img alt="浴室リフォームの施工例" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Crect width='400' height='220' fill='%23a7f3d0'/%3E%3Ctext x='200' y='118' font-size='22' text-anchor='middle' fill='%23065f46'%3Ebath.jpg%3C/text%3E%3C/svg%3E">
+          <div class="body"><h3>浴室</h3><p>冬でも暖かいユニットバスへ。手すりの設置にも対応します。</p></div>
+        </div>
+        <div class="card">
+          <img alt="外壁塗装の施工例" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220'%3E%3Crect width='400' height='220' fill='%23fde68a'/%3E%3Ctext x='200' y='118' font-size='22' text-anchor='middle' fill='%2378350f'%3Ewall.jpg%3C/text%3E%3C/svg%3E">
+          <div class="body"><h3>外壁塗装</h3><p>10年保証つき。色見本をお持ちして現地でご提案します。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="price" class="alt">
+      <h2>料金の目安</h2>
+      <table>
+        <tr><th>キッチン交換</th><td>税込 68万円〜</td></tr>
+        <tr><th>浴室交換</th><td>税込 85万円〜</td></tr>
+        <tr><th>外壁塗装（30坪）</th><td>税込 98万円〜</td></tr>
+        <tr><th>現地調査・お見積り</th><td>無料</td></tr>
+      </table>
+    </section>
+
+    <section id="campaign" class="campaign">
+      <h2>春のリフォーム相談会</h2>
+      <img alt="春のリフォーム相談会のバナー" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='880' height='260'%3E%3Crect width='880' height='260' fill='%23fdba74'/%3E%3Ctext x='440' y='140' font-size='30' text-anchor='middle' fill='%237c2d12'%3Ebanner_spring.png%3C/text%3E%3C/svg%3E">
+      <p>3月1日〜4月30日の期間中、ご成約の方に商品券1万円分を進呈します。</p>
+    </section>
+
+    <section id="voice" class="alt">
+      <h2>お客様の声</h2>
+      <div class="voices">
+        <div class="voice"><p>工事中も毎日ていねいに報告してもらえて安心でした。</p><p>— 横浜市 Aさま</p></div>
+        <div class="voice"><p>見積りが分かりやすく、追加費用もありませんでした。</p><p>— 川崎市 Bさま</p></div>
+      </div>
+    </section>
+
+    <section id="news">
+      <h2>お知らせ</h2>
+      <ul class="news">
+        <li><time datetime="2026-11-20">2026.11.20</time><span>年末年始の休業日は12月28日から1月4日までです。</span></li>
+        <li><time datetime="2026-10-05">2026.10.05</time><span>ショールームをリニューアルしました。</span></li>
+        <li><time datetime="2026-09-01">2026.09.01</time><span>秋の外壁塗装キャンペーンは終了しました。</span></li>
+      </ul>
+    </section>
+
+    <section id="company" class="alt">
+      <h2>会社概要</h2>
+      <table>
+        <tr><th>会社名</th><td>株式会社あおぞら工務店</td></tr>
+        <tr><th>所在地</th><td>神奈川県横浜市青空区1-2-3</td></tr>
+        <tr><th>電話番号</th><td>045-000-0000</td></tr>
+        <tr><th>営業時間</th><td>9:00〜18:00（水曜定休）</td></tr>
+      </table>
+    </section>
+
+    <section id="contact" class="contact">
+      <h2>まずはお気軽にご相談ください</h2>
+      <p>お電話は 045-000-0000（9:00〜18:00）</p>
+      <a class="btn" href="#">お問い合わせフォームへ</a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <p><a href="#">プライバシーポリシー</a><a href="#">サイトマップ</a><a href="#">採用情報</a></p>
+    <p>© 2026 あおぞら工務店</p>
+  </footer>
+</div>
+</body>
+</html>

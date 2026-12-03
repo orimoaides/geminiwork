@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+# 実在ページのスクショや本文は入れない（tests/capture.test.js で撮り直せる）
+sample/out/

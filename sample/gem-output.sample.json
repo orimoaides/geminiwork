@@ -1,0 +1,132 @@
+{
+  "schema": "change-requests/1",
+  "items": [
+    {
+      "id": "R01",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S02-02",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「創業30年。」が S02-02 の文言と一致",
+      "summary": "キャッチコピー下の「創業30年。」を「創業31年。」に変更",
+      "quote": "1. トップのキャッチコピー下の文章\n「創業30年。」を「創業31年。」に変更してください。年明けから切り替えたいです。",
+      "source": "request.txt 項目1",
+      "before": "創業30年。",
+      "after": "創業31年。",
+      "image_note": null,
+      "questions": [],
+      "quote_in_image": false
+    },
+    {
+      "id": "R02",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S04-05",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「税込 85万円〜」が料金表の浴室交換の行 S04-05 と一致",
+      "summary": "料金表の浴室交換を「税込 85万円〜」から「税込 89万円〜」に変更",
+      "quote": "2. 料金表\n浴室交換の金額を「税込 85万円〜」から「税込 89万円〜」に変更してください。（添付1：新料金表の画像）",
+      "source": "request.txt 項目2",
+      "before": "税込 85万円〜",
+      "after": "税込 89万円〜",
+      "image_note": "添付1：新料金表の画像",
+      "questions": [],
+      "quote_in_image": false
+    },
+    {
+      "id": "R03",
+      "type": "画像",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S03-08",
+      "ref_basis": "一覧",
+      "ref_reason": "「サービスの外壁塗装の写真」が S03-08（alt=外壁塗装の施工例）に対応",
+      "summary": "サービス欄の外壁塗装の写真を添付2に差し替え",
+      "quote": "3. サービスの外壁塗装の写真\n添付2の写真に差し替えてください。今の写真は古い施工例なので。",
+      "source": "request.txt 項目3",
+      "before": null,
+      "after": null,
+      "image_note": "添付2の写真",
+      "questions": [],
+      "quote_in_image": false
+    },
+    {
+      "id": "R04",
+      "type": "画像",
+      "certainty": "過去参照",
+      "page": "pc:/",
+      "ref": "S05-02",
+      "ref_basis": "一覧",
+      "ref_reason": "「相談会のバナー」が S05-02（alt=春のリフォーム相談会のバナー）に対応",
+      "summary": "相談会のバナーを、去年の夏のバナーをベースに冬用へ作り直す",
+      "quote": "4. 相談会のバナー\n去年の夏のキャンペーンで使ったバナーをベースに、冬用に作り直してほしいです。日付は追って連絡します。",
+      "source": "request.txt 項目4",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "questions": [
+        "去年の夏のキャンペーンのバナーのデータはどこにあるか",
+        "掲載する日付が未定（追って連絡とのこと）"
+      ],
+      "quote_in_image": false
+    },
+    {
+      "id": "R05",
+      "type": "レイアウト",
+      "certainty": "抽象",
+      "page": "pc:/",
+      "ref": "S06",
+      "ref_basis": "一覧",
+      "ref_reason": "「お客様の声」がセクション S06 の見出しと一致。対象の要素は特定できないためセクション全体を指定",
+      "summary": "お客様の声の見せ方を変更したい（具体的な内容は未定）",
+      "quote": "5. お客様の声\nもう少し信頼感が出る感じにしたいです。前に別のページでやったような見せ方があった気がします。",
+      "source": "request.txt 項目5",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "questions": [
+        "「前に別のページでやったような見せ方」がどのページのどの表現を指すか",
+        "「信頼感が出る感じ」の具体的な要望"
+      ],
+      "quote_in_image": false
+    },
+    {
+      "id": "R06",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/",
+      "ref": "S07-03",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の現行文が S07-03 の文言と一致",
+      "summary": "お知らせの年末年始休業日を 12月27日〜1月5日 に修正",
+      "quote": "6. お知らせ\n「年末年始の休業日は12月28日から1月4日までです。」を「年末年始の休業日は12月27日から1月5日までです。」に修正してください。",
+      "source": "request.txt 項目6",
+      "before": "年末年始の休業日は12月28日から1月4日までです。",
+      "after": "年末年始の休業日は12月27日から1月5日までです。",
+      "image_note": null,
+      "questions": [],
+      "quote_in_image": false
+    },
+    {
+      "id": "R07",
+      "type": "画像",
+      "certainty": "具体",
+      "page": null,
+      "ref": null,
+      "ref_basis": null,
+      "ref_reason": "セクション一覧に「スタッフ紹介」に当たる箇所がない",
+      "summary": "スタッフ紹介の写真を添付3に差し替え",
+      "quote": "7. スタッフ紹介の写真も新しいものに変えてください。（添付3）",
+      "source": "request.txt 項目7",
+      "before": null,
+      "after": null,
+      "image_note": "添付3",
+      "questions": [
+        "スタッフ紹介はどのページにあるか（このページには見当たらない）"
+      ],
+      "quote_in_image": false
+    }
+  ]
+}

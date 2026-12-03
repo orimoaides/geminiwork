@@ -1,0 +1,94 @@
+{
+  "schema": "change-requests/1",
+  "items": [
+    {
+      "id": "R01",
+      "type": "画像",
+      "certainty": "具体",
+      "page": "pc:/campaign/syukakusai/",
+      "ref": "S02-01",
+      "ref_basis": "一覧",
+      "ref_reason": "メインビジュアルは S02-01（file=mv.webp）",
+      "summary": "メインビジュアルの「BLACK FRIDAY」を「年末大感謝祭」のデザインに差し替え",
+      "quote": "1. メインビジュアル\n「BLACK FRIDAY」の部分を「年末大感謝祭」のデザインに差し替えてください。（添付1：新しいメインビジュアル）",
+      "quote_in_image": false,
+      "source": "request.txt 項目1",
+      "before": null,
+      "after": null,
+      "image_note": "添付1：新しいメインビジュアル",
+      "questions": []
+    },
+    {
+      "id": "R02",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/campaign/syukakusai/",
+      "ref": "S04-11",
+      "ref_basis": "一覧",
+      "ref_reason": "表の「新しい電話番号で契約」行・ベストプランV列の「6,000円相当」が S04-11",
+      "summary": "通常特典の表の「6,000円相当」を「7,000円相当」に変更",
+      "quote": "2. 通常特典の表\n新しい電話番号で契約・ベストプランVの「6,000円相当」を「7,000円相当」に変更してください。",
+      "quote_in_image": false,
+      "source": "request.txt 項目2",
+      "before": "6,000円相当",
+      "after": "7,000円相当",
+      "image_note": null,
+      "questions": []
+    },
+    {
+      "id": "R03",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "pc:/campaign/syukakusai/",
+      "ref": "S04-15",
+      "ref_basis": "一覧",
+      "ref_reason": "「2026/11/23〜12/6」が S04-15 の文言に含まれる",
+      "summary": "週替わり特典の開催期間を「2026/12/7〜12/13」に変更",
+      "quote": "3. 週替わり特典の開催期間\n「2026/11/23〜12/6」を「2026/12/7〜12/13」に変更してください。",
+      "quote_in_image": false,
+      "source": "request.txt 項目3",
+      "before": "2026/11/23〜12/6",
+      "after": "2026/12/7〜12/13",
+      "image_note": null,
+      "questions": []
+    },
+    {
+      "id": "R04",
+      "type": "画像",
+      "certainty": "過去参照",
+      "page": "pc:/campaign/syukakusai/",
+      "ref": "S07-06",
+      "ref_basis": "一覧",
+      "ref_reason": "「2回線まとめて申し込み」が S07-06 の alt と一致",
+      "summary": "2回線まとめて申し込みのバナーを、去年の年末のものに戻す",
+      "quote": "4. 他のキャンペーンのバナー\n2回線まとめて申し込みのバナーは、去年の年末に使ったものに戻してください。",
+      "quote_in_image": false,
+      "source": "request.txt 項目4",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "questions": [
+        "去年の年末に使ったバナーのデータはどこにあるか"
+      ]
+    },
+    {
+      "id": "R05",
+      "type": "レイアウト",
+      "certainty": "抽象",
+      "page": null,
+      "ref": null,
+      "ref_basis": null,
+      "ref_reason": "ページ全体への要望で、特定の場所を指していない",
+      "summary": "全体を年末らしい雰囲気にしたい（具体的な内容は未定）",
+      "quote": "5. 全体\nもう少し年末らしい雰囲気にしたいです。",
+      "quote_in_image": false,
+      "source": "request.txt 項目5",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "questions": [
+        "「年末らしい雰囲気」で変えたい箇所と内容"
+      ]
+    }
+  ]
+}

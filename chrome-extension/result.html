@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>キャプチャ結果</title>
+<style>
+  body { margin: 0; font: 14px/1.7 -apple-system, "Hiragino Sans", sans-serif; color: #1f2a37; background: #f4f6f8; }
+  header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #d9dee5; padding: 12px 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 12px 0 0; }
+  button { font: inherit; padding: 8px 14px; border: 1px solid #0b5cab; border-radius: 6px; background: #0b5cab; color: #fff; cursor: pointer; }
+  button.sub { background: #fff; color: #0b5cab; }
+  #msg { color: #1a7f47; font-size: 13px; }
+  #error { margin: 24px; padding: 16px; background: #fdecec; border: 1px solid #e5a3a3; border-radius: 8px; color: #8a1f1f; display: none; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; padding: 20px; align-items: start; }
+  #shot { position: relative; background: #fff; border: 1px solid #d9dee5; }
+  #shot img { display: block; width: 100%; }
+  .box { position: absolute; border: 2px solid #7c3aed; background: rgba(124, 58, 237, .06); pointer-events: none; }
+  .box span { position: absolute; left: 0; top: 0; background: #7c3aed; color: #fff; font-size: 11px; line-height: 1; padding: 3px 5px; }
+  aside h2 { font-size: 13px; margin: 0 0 6px; }
+  textarea { width: 100%; height: 50vh; box-sizing: border-box; font: 12px/1.6 ui-monospace, Menlo, monospace; border: 1px solid #b8c0cc; border-radius: 6px; padding: 10px; background: #fff; }
+  .sheet { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; }
+  .sheet img { width: 220px; border: 1px solid #b8c0cc; background: #fff; }
+  .sheet button { padding: 5px 10px; font-size: 12px; }
+  .hint { font-size: 12px; color: #5b6776; margin: 0 0 8px; }
+  .meta { font-size: 12px; color: #5b6776; margin: 0 0 10px; word-break: break-all; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>キャプチャ結果</h1>
+    <button id="save">① バンドルを保存（Figmaプラグイン用）</button>
+    <button id="copy" class="sub">② セクション一覧をコピー（Gemini用）</button>
+    <button id="marks" class="sub">③ IDつきスクショを保存（Gemini用）</button>
+    <span id="msg"></span>
+  </header>
+  <div id="error"></div>
+  <main id="main" hidden>
+    <div id="shot"></div>
+    <aside>
+      <p class="meta" id="meta"></p>
+      <h2>IDつきスクショ（Geminiに添付する画像）</h2>
+      <p class="hint">紫の点線=セクション、青=枠、赤=画像。「コピー」してGeminiの入力欄に貼り付けられます。</p>
+      <div id="sheets"></div>
+      <h2>セクション一覧（Geminiに貼る文面）</h2>
+      <textarea id="text" readonly></textarea>
+    </aside>
+  </main>
+  <script src="store.js"></script>
+  <script src="format.js"></script>
+  <script src="marks.js"></script>
+  <script src="result.js"></script>
+</body>
+</html>
