@@ -5,6 +5,20 @@
 var TYPES = ['テキスト', '画像', 'レイアウト', '追加', '削除', 'その他'];
 var CERTAINTIES = ['具体', '過去参照', '抽象'];
 var BASES = ['一覧', 'スクショ'];
+var MATERIAL_KINDS = ['過去の制作物', '別ページ・別サイト', '別途送付', 'その他'];
+
+// 過去の制作物や、このページにも依頼書にもない素材への言及を拾う言い回し。
+// Geminiが見落としても、人が必ず気づけるようにするための機械的な網。
+var PAST_WORDS = /以前|前回|昔の|過去の|去年|昨年|一昨年|転用|流用|使い回|使いまわ|再利用|再掲|ベースに|旧サイト|旧デザイン|旧バナー|旧ページ|アーカイブ|別途|追って|後日|後ほど|別ページ|他のページ|別のページ|別サイト|他サイト|と同じ(?:もの|感じ|雰囲気|デザイン|バナー|画像|写真|見せ方)|のときの|の時の|のときと同じ|の時と同じ/g;
+
+function pastHints(s) {
+  var t = String(s == null ? '' : s), out = [], seen = {}, m;
+  PAST_WORDS.lastIndex = 0;
+  while ((m = PAST_WORDS.exec(t))) {
+    if (!seen[m[0]]) { seen[m[0]] = true; out.push(m[0]); }
+  }
+  return out;
+}
 
 // ---------- 機械照合 ----------
 
@@ -155,7 +169,7 @@ function parseGemOutput(text) {
   return doc;
 }
 
-function validate(doc, bundles, requestText) {
+function validate(doc, bundles, requestText, docImages) {
   var index = indexBundles(bundles);
   var keys = Object.keys(index);
   var hasRequest = norm(requestText).length > 0;
@@ -207,12 +221,32 @@ function validate(doc, bundles, requestText) {
       }
     }
     if (item.after != null && norm(item.after) && hasRequest && !inImage && !containsNorm(requestText, item.after)) {
-      warn('「変更後」の文言が依頼書の原文に見つからない');
+      warn(Array.isArray(item.images) && item.images.length ? '「変更後」の文言が依頼書の本文に見つからない（画像の中の書き込みなら、カードの画像と見比べて確認）' : '「変更後」の文言が依頼書の原文に見つからない');
     }
 
     var hasError = false;
     for (var k = 0; k < issues.length; k++) if (issues[k].level === 'error') hasError = true;
     var questions = Array.isArray(item.questions) ? item.questions : [];
+    // 必要な素材（過去の制作物・別ページのもの・後から届くもの）。
+    var materials = [], rawM = Array.isArray(item.materials) ? item.materials : [];
+    for (var mi = 0; mi < rawM.length; mi++) {
+      var mm = rawM[mi] || {};
+      if (!norm(mm.what)) continue;
+      if (MATERIAL_KINDS.indexOf(mm.kind) === -1) warn('素材の種類「' + mm.kind + '」が決められた値ではない');
+      var mref = null, mpage = null;
+      if (mm.ref) {
+        mpage = (mm.page && index[mm.page]) ? mm.page : (!mm.page && keys.length === 1 ? keys[0] : null);
+        if (mpage && index[mpage].refs[mm.ref]) mref = index[mpage].refs[mm.ref];
+        else warn('素材の場所 ' + (mm.page ? mm.page + ' の ' : '') + mm.ref + ' がキャプチャに存在しない');
+      }
+      materials.push({ what: String(mm.what), kind: String(mm.kind || 'その他'), pageKey: mref ? mpage : null, ref: mref });
+    }
+    var hints = pastHints(item.quote);
+    var questions0 = Array.isArray(item.questions) ? item.questions : [];
+    if (hints.length && !materials.length && !questions0.length) {
+      warn('依頼文に過去の制作物や別の素材への言及（「' + hints.join('」「') + '」）があるが、必要な素材にも確認事項にも挙がっていない');
+    }
+
     var rel = findRelated(item, ref, pageKey ? index[pageKey] : null);
     results.push({
       item: item,
@@ -224,7 +258,11 @@ function validate(doc, bundles, requestText) {
       related: rel.list,
       relatedMore: rel.more,
       relatedDates: rel.dates,
-      needsReview: item.certainty !== '具体' || !ref || questions.length > 0 || byLook
+      materials: materials,
+      hints: hints,
+      images: [],
+      imageNotes: [],
+      needsReview: item.certainty !== '具体' || !ref || questions.length > 0 || byLook || materials.length > 0 || hints.length > 0
     });
   }
 
@@ -237,6 +275,43 @@ function validate(doc, bundles, requestText) {
           cand.coveredBy = String(results[z].item.id || '');
           break;
         }
+      }
+    }
+  }
+
+  // 依頼書に貼られた画像を、どの依頼のものか割り当てる。
+  // 基本は依頼書の中での位置（その画像の直前に引用が始まっている依頼）。Geminiが番号で名指ししていればそれを優先し、食い違いは目で確認に回す。
+  var orphanImages = [], imgs = Array.isArray(docImages) ? docImages : [];
+  if (imgs.length) {
+    var normReq = norm(requestText), starts = [], known = {};
+    for (var si = 0; si < results.length; si++) {
+      var parts = String(results[si].item.quote == null ? '' : results[si].item.quote).split(/…+|\.{3,}|（中略）|\(中略\)/), first = '';
+      for (var pi = 0; pi < parts.length && !first; pi++) first = norm(parts[pi]);
+      starts.push(first ? normReq.indexOf(first) : -1);
+    }
+    for (var ii = 0; ii < imgs.length; ii++) {
+      var im = imgs[ii], P = norm(String(requestText).slice(0, im.pos)).length, byPos = -1, claimed = [];
+      known[im.n] = true;
+      for (var ri = 0; ri < results.length; ri++) {
+        if (starts[ri] !== -1 && starts[ri] < P && (byPos === -1 || starts[ri] > starts[byPos])) byPos = ri;
+        var cl = results[ri].item.images;
+        if (Array.isArray(cl) && cl.indexOf(im.n) !== -1) claimed.push(ri);
+      }
+      if (claimed.length) {
+        for (var ci = 0; ci < claimed.length; ci++) results[claimed[ci]].images.push(im.n);
+        if (byPos !== -1 && claimed.indexOf(byPos) === -1) {
+          results[claimed[0]].imageNotes.push('画像' + im.n + ' は、依頼書での位置からは ' + (results[byPos].item.id || '別の依頼') + ' の近くにある（対応を目で確認）');
+        }
+      } else if (byPos !== -1) {
+        results[byPos].images.push(im.n);
+      } else {
+        orphanImages.push(im.n);
+      }
+    }
+    for (var ki = 0; ki < results.length; ki++) {
+      var cls = results[ki].item.images;
+      for (var kj = 0; Array.isArray(cls) && kj < cls.length; kj++) {
+        if (!known[cls[kj]]) { results[ki].issues.push({ level: 'warn', msg: '画像' + cls[kj] + ' は依頼書のファイルに存在しない（番号の数え違いの疑い）' }); }
       }
     }
   }
@@ -268,16 +343,17 @@ function validate(doc, bundles, requestText) {
     }
   }
 
-  var counts = { total: results.length, placed: 0, unplaced: 0, review: 0, error: 0, warn: 0, related: 0 };
+  var counts = { total: results.length, placed: 0, unplaced: 0, review: 0, error: 0, warn: 0, related: 0, materials: 0 };
   for (var r = 0; r < results.length; r++) {
     if (openRelated(results[r]).length || results[r].relatedMore) counts.related++;
+    if (results[r].materials.length || results[r].hints.length) counts.materials++;
     if (results[r].ref) counts.placed++; else counts.unplaced++;
     if (results[r].needsReview) counts.review++;
     if (results[r].hasError) counts.error++;
     else if (results[r].issues.length) counts.warn++;
   }
   for (var ne = 0; ne < notes.length; ne++) if (notes[ne].msg) counts.error++;
-  return { results: results, notes: notes, uncovered: uncovered, counts: counts, requestChecked: hasRequest };
+  return { results: results, notes: notes, uncovered: uncovered, orphanImages: orphanImages, imageCount: imgs.length, counts: counts, requestChecked: hasRequest };
 }
 
 // ほかの依頼で対応済みのものを除いた、目で確認が必要な箇所。
@@ -297,15 +373,28 @@ function relatedLines(res) {
   return lines;
 }
 
+function materialLines(res) {
+  var lines = [];
+  for (var i = 0; i < res.materials.length; i++) {
+    var m = res.materials[i];
+    lines.push('［' + m.kind + '］' + m.what + (m.ref ? '（素材元: ' + m.pageKey + ' の ' + m.ref.id + '）' : ''));
+  }
+  if (!res.materials.length && res.hints.length) lines.push('［言及あり］「' + res.hints.join('」「') + '」— 何が必要かを原文で確認');
+  return lines;
+}
+
 function reportText(v) {
   var c = v.counts, out = [];
-  out.push('依頼 ' + c.total + ' 件｜配置 ' + c.placed + '｜未配置 ' + c.unplaced + '｜要確認 ' + c.review + '｜照合NG ' + c.error + '｜注意 ' + c.warn + '｜同じ文言・日付が他にもある ' + c.related);
+  out.push('依頼 ' + c.total + ' 件｜配置 ' + c.placed + '｜未配置 ' + c.unplaced + '｜要確認 ' + c.review + '｜照合NG ' + c.error + '｜注意 ' + c.warn + '｜同じ文言・日付が他にもある ' + c.related + '｜素材の手配が要る ' + c.materials);
   if (!v.requestChecked) out.push('※依頼書テキストが未入力のため、引用の照合と抜け漏れ検出は行っていません。');
   for (var i = 0; i < v.results.length; i++) {
     var r = v.results[i];
     for (var j = 0; j < r.issues.length; j++) {
       out.push((r.issues[j].level === 'error' ? '[NG] ' : '[注意] ') + (r.item.id || '(IDなし)') + ': ' + r.issues[j].msg);
     }
+    var ml = materialLines(r);
+    for (var mx = 0; mx < ml.length; mx++) out.push('[素材] ' + (r.item.id || '(IDなし)') + ': ' + ml[mx]);
+    for (var ix = 0; ix < r.imageNotes.length; ix++) out.push('[確認] ' + (r.item.id || '(IDなし)') + ': ' + r.imageNotes[ix]);
     if (openRelated(r).length || r.relatedMore) {
       out.push('[確認] ' + (r.item.id || '(IDなし)') + ': 同じ文言・日付が他の箇所にもある（変更が必要か確認）');
       var rl = relatedLines(r);
@@ -315,6 +404,7 @@ function reportText(v) {
   for (var k = 0; k < v.notes.length; k++) {
     out.push((v.notes[k].msg ? '[NG] 連絡事項: ' + v.notes[k].msg + ' → ' : '[連絡] ') + String(v.notes[k].note.summary || v.notes[k].note.quote || ''));
   }
+  if (v.imageCount) out.push('依頼書の画像 ' + v.imageCount + ' 枚' + (v.orphanImages.length ? '（どの依頼にも紐づかない画像: ' + v.orphanImages.join('、') + '）' : '（すべて依頼に割り当て済み）'));
   if (v.uncovered.length) {
     out.push('どの依頼にも連絡事項にも引用されていない依頼書の行（' + v.uncovered.length + '行）:');
     for (var u = 0; u < v.uncovered.length; u++) out.push('  ・' + v.uncovered[u]);
@@ -323,7 +413,7 @@ function reportText(v) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { norm: norm, containsNorm: containsNorm, dateKeys: dateKeys, indexBundles: indexBundles, parseGemOutput: parseGemOutput, validate: validate, reportText: reportText };
+  module.exports = { norm: norm, containsNorm: containsNorm, dateKeys: dateKeys, pastHints: pastHints, indexBundles: indexBundles, parseGemOutput: parseGemOutput, validate: validate, reportText: reportText };
 }
 
 // ---------- Figmaへの描画 ----------
@@ -337,6 +427,35 @@ var COLORS = {
   error: { r: 0.86, g: 0.15, b: 0.15 }
 };
 var FONT = null;
+// UIから届いた画像（依頼書に貼られていた画像・現行スクショの切り抜き）。handle() で登録する。
+var IMG = { doc: {}, thumb: {} };
+var MATERIAL_COLOR = { r: 0.02, g: 0.53, b: 0.36 };
+
+function thumbKey(pageKey, refId) { return pageKey + '|' + refId; }
+
+// 縦積みの枠に、幅いっぱいの画像を足す。
+function addImage(parent, info, name, innerW, maxH) {
+  var w = innerW, h = Math.round(info.h * innerW / info.w);
+  if (h > maxH) { h = maxH; w = Math.round(info.w * maxH / info.h); }
+  var r = figma.createRectangle();
+  r.name = name;
+  r.resize(Math.max(w, 8), Math.max(h, 8));
+  r.fills = [{ type: 'IMAGE', imageHash: info.hash, scaleMode: 'FIT' }];
+  r.strokes = [solid({ r: 0.82, g: 0.85, b: 0.89 })];
+  r.strokeWeight = 1;
+  parent.appendChild(r);
+  return r;
+}
+function mkPanel(name, strokeColor, weight) {
+  var f = mkStack(CARD_W, 8);
+  f.name = name;
+  f.paddingLeft = 18; f.paddingRight = 18; f.paddingTop = 16; f.paddingBottom = 16;
+  f.cornerRadius = 8;
+  f.fills = [solid(WHITE)];
+  f.strokes = [solid(strokeColor)];
+  f.strokeWeight = weight;
+  return f;
+}
 
 function solid(c, opacity) {
   var p = { type: 'SOLID', color: c };
@@ -428,6 +547,11 @@ function mkCard(res) {
   if (res.ref) addText(card, '場所: ' + res.ref.id + '（' + res.ref.kind + '「' + String(res.ref.text || res.ref.label).slice(0, 40) + '」）' + (item.ref_reason ? '\n根拠: ' + item.ref_reason : ''), { size: 12, color: MUTED });
   else addText(card, '場所: 未特定' + (item.ref ? '（指定された ' + item.ref + ' は存在しない）' : '') + (item.ref_reason ? '\n理由: ' + item.ref_reason : ''), { size: 12, color: COLORS.error });
 
+  var th = res.ref ? IMG.thumb[thumbKey(res.pageKey, res.ref.id)] : null;
+  if (th) {
+    addText(card, '現行の見た目（赤枠が対象）', { size: 11, color: MUTED });
+    addImage(card, th, '現行の切り抜き', CARD_W - 36, 240);
+  }
   if (res.byLook) addText(card, '場所はスクショの見た目から判断されています。枠の位置が合っているか目で確認する。', { size: 12, color: COLORS['過去参照'] });
   if (item.before != null && String(item.before) !== '') addText(card, '現行: ' + item.before, { size: 13 });
   if (item.after != null && String(item.after) !== '') addText(card, '変更後: ' + item.after, { size: 13, bold: true });
@@ -443,7 +567,16 @@ function mkCard(res) {
   card.appendChild(quote);
   quote.layoutAlign = 'STRETCH';
 
-  if (item.image_note) {
+  var shown = 0;
+  for (var di = 0; di < res.images.length; di++) {
+    var dimg = IMG.doc[res.images[di]];
+    if (!dimg) continue;
+    if (!shown) addText(card, '依頼書の画像' + (item.image_note ? '（' + item.image_note + '）' : ''), { size: 11, color: MUTED });
+    addImage(card, dimg, '依頼書の画像' + res.images[di], CARD_W - 36, 520);
+    shown++;
+  }
+  for (var dn = 0; dn < res.imageNotes.length; dn++) addText(card, res.imageNotes[dn], { size: 12, color: COLORS['過去参照'] });
+  if (item.image_note && !shown) {
     var slot = figma.createFrame();
     slot.name = '指示画像を貼る枠';
     slot.layoutMode = 'VERTICAL';
@@ -464,6 +597,27 @@ function mkCard(res) {
 
   var qs = Array.isArray(item.questions) ? item.questions : [];
   if (qs.length) addText(card, '確認事項:\n・' + qs.join('\n・'), { size: 12, color: COLORS['過去参照'] });
+  var mls = materialLines(res);
+  if (mls.length) {
+    var mbox = mkStack(CARD_W - 36, 6);
+    mbox.name = '必要な素材';
+    mbox.paddingLeft = 12; mbox.paddingRight = 12; mbox.paddingTop = 10; mbox.paddingBottom = 10;
+    mbox.cornerRadius = 4;
+    mbox.fills = [solid({ r: 1, g: 0.96, b: 0.88 })];
+    mbox.strokes = [solid(COLORS['過去参照'])];
+    mbox.strokeWeight = 1;
+    addText(mbox, '作業の前に手配が要る素材（このページにも依頼書にもないもの）', { size: 12, bold: true, color: COLORS['過去参照'] });
+    addText(mbox, '・' + mls.join('\n・'), { size: 12 });
+    for (var mt = 0; mt < res.materials.length; mt++) {
+      var mth = res.materials[mt].ref ? IMG.thumb[thumbKey(res.materials[mt].pageKey, res.materials[mt].ref.id)] : null;
+      if (mth) {
+        addText(mbox, '素材元の見た目（' + res.materials[mt].pageKey + ' の ' + res.materials[mt].ref.id + '）', { size: 11, color: MUTED });
+        addImage(mbox, mth, '素材元の切り抜き', CARD_W - 60, 220);
+      }
+    }
+    card.appendChild(mbox);
+    mbox.layoutAlign = 'STRETCH';
+  }
   if (res.related.length || res.relatedMore) {
     addText(card, '同じ文言・日付がある他の箇所（点線の枠。変更が必要か確認）:\n・' + relatedLines(res).join('\n・'), { size: 12, color: COLORS['過去参照'] });
   }
@@ -494,8 +648,8 @@ function buildBoard(bundle, tiles, results, validation, isFirst, originX) {
   var title = mkText('修正指示ボード｜' + bundle.title, { bold: true, size: 26 });
   title.x = PAD; title.y = 36; board.appendChild(title);
   var sub = mkText(bundle.url + '｜' + bundle.pageKey + '｜撮影 ' + String(bundle.capturedAt).slice(0, 10) + '\n' +
-    '全体: 依頼 ' + c.total + ' 件（配置 ' + c.placed + '・未配置 ' + c.unplaced + '・要確認 ' + c.review + '・照合NG ' + c.error + '）\n' +
-    '枠の色: 青=具体　橙=過去参照　紫=抽象　赤=機械照合NG　点線=同じ文言・日付がある他の箇所（変更が必要か確認）', { size: 13, color: MUTED });
+    '全体: 依頼 ' + c.total + ' 件（配置 ' + c.placed + '・未配置 ' + c.unplaced + '・要確認 ' + c.review + '・照合NG ' + c.error + '・素材の手配が要る ' + c.materials + '）\n' +
+    '枠の色: 青=具体　橙=過去参照　紫=抽象　赤=機械照合NG　点線=同じ文言・日付がある他の箇所（変更が必要か確認）　緑の点線=ほかの依頼の素材元', { size: 13, color: MUTED });
   sub.x = PAD; sub.y = 80; board.appendChild(sub);
 
   var top = HEADER_H, shotRight = PAD + bundle.page.w;
@@ -570,12 +724,51 @@ function buildBoard(bundle, tiles, results, validation, isFirst, originX) {
     }
   }
 
+  // ほかの依頼の「素材元」として挙げられた箇所は、緑の点線の枠で示す。
+  for (var sv = 0; sv < validation.results.length; sv++) {
+    var sres = validation.results[sv];
+    for (var sm = 0; sm < sres.materials.length; sm++) {
+      var smat = sres.materials[sm];
+      if (!smat.ref || smat.pageKey !== bundle.pageKey) continue;
+      var sr = smat.ref.rect;
+      var src = figma.createRectangle();
+      src.name = (sres.item.id || '依頼') + ' の素材元 ' + smat.ref.id;
+      src.x = PAD + sr.x; src.y = top + sr.y;
+      src.resize(Math.max(sr.w, 8), Math.max(sr.h, 8));
+      src.fills = [solid(MATERIAL_COLOR, 0.08)];
+      src.strokes = [solid(MATERIAL_COLOR)];
+      src.strokeWeight = 3;
+      src.dashPattern = [10, 6];
+      board.appendChild(src);
+      var stag = mkBadge((sres.item.id || '?') + ' の素材元', MATERIAL_COLOR);
+      board.appendChild(stag);
+      stag.x = PAD + sr.x;
+      stag.y = Math.max(top, top + sr.y - 24);
+    }
+  }
+
   var bottom = Math.max(top + bundle.page.h, cursor);
   var right = cardX + CARD_W;
 
   var hasNotes = isFirst && validation.notes.length > 0;
-  if (unplaced.length || hasNotes || (isFirst && validation.uncovered.length)) {
+  var needs = [];
+  for (var nd = 0; isFirst && nd < validation.results.length; nd++) {
+    var nl = materialLines(validation.results[nd]);
+    for (var ne2 = 0; ne2 < nl.length; ne2++) needs.push('☐ ' + (validation.results[nd].item.id || '?') + '　' + nl[ne2]);
+  }
+  var orphans = [];
+  for (var oi = 0; isFirst && oi < validation.orphanImages.length; oi++) if (IMG.doc[validation.orphanImages[oi]]) orphans.push(validation.orphanImages[oi]);
+  if (unplaced.length || hasNotes || needs.length || orphans.length || (isFirst && validation.uncovered.length)) {
     var ux = cardX + CARD_W + COL_GAP, uy = top;
+    if (needs.length) {
+      var mc = mkPanel('素材の手配リスト', COLORS['過去参照'], 2);
+      addText(mc, '素材の手配リスト（作業の前に集めるもの）', { bold: true, size: 14, color: COLORS['過去参照'] });
+      addText(mc, '過去の制作物・別ページのもの・後から届くもの。このページにも依頼書にも入っていないので、探すか依頼主に確認する。', { size: 11, color: MUTED });
+      addText(mc, needs.join('\n'), { size: 13 });
+      board.appendChild(mc);
+      mc.x = ux; mc.y = uy;
+      uy += mc.height + 24;
+    }
     if (hasNotes) {
       var nc = mkStack(CARD_W, 8);
       nc.name = '連絡事項';
@@ -606,6 +799,18 @@ function buildBoard(bundle, tiles, results, validation, isFirst, originX) {
       uc.x = ux; uc.y = uy;
       uy += uc.height + 16;
     }
+    if (orphans.length) {
+      var oc = mkPanel('紐づかない画像', MUTED, 1);
+      addText(oc, 'どの依頼にも紐づいていない依頼書の画像', { bold: true, size: 14 });
+      addText(oc, 'ロゴや表紙なら問題なし。指示が書き込まれた画像でないか目で確認する。', { size: 11, color: MUTED });
+      for (var ox = 0; ox < orphans.length; ox++) {
+        addText(oc, '画像' + orphans[ox], { size: 11, color: MUTED });
+        addImage(oc, IMG.doc[orphans[ox]], '依頼書の画像' + orphans[ox], CARD_W - 36, 360);
+      }
+      board.appendChild(oc);
+      oc.x = ux; oc.y = uy;
+      uy += oc.height + 16;
+    }
     if (isFirst && validation.uncovered.length) {
       var note = mkStack(CARD_W, 8);
       note.name = '抜け漏れチェック';
@@ -631,10 +836,19 @@ function buildBoard(bundle, tiles, results, validation, isFirst, originX) {
 
 async function handle(msg) {
   var doc = parseGemOutput(msg.gemText);
-  var validation = validate(doc, msg.bundles, msg.requestText);
-  if (msg.type === 'check') return { report: reportText(validation), built: false };
+  var docImages = Array.isArray(msg.docImages) ? msg.docImages : [];
+  var validation = validate(doc, msg.bundles, msg.requestText, docImages);
+  if (msg.type === 'check') return { report: reportText(validation), counts: validation.counts, built: false };
 
   FONT = await pickFonts();
+  IMG = { doc: {}, thumb: {} };
+  for (var d = 0; d < docImages.length; d++) {
+    if (docImages[d].bytes) IMG.doc[docImages[d].n] = { hash: figma.createImage(docImages[d].bytes).hash, w: docImages[d].w, h: docImages[d].h };
+  }
+  var thumbs = Array.isArray(msg.thumbs) ? msg.thumbs : [];
+  for (var t = 0; t < thumbs.length; t++) {
+    IMG.thumb[thumbs[t].key] = { hash: figma.createImage(thumbs[t].bytes).hash, w: thumbs[t].w, h: thumbs[t].h };
+  }
   var index = indexBundles(msg.bundles);
   var boards = [], originX = Math.round(figma.viewport.center.x);
   for (var i = 0; i < msg.bundles.length; i++) {
@@ -650,14 +864,14 @@ async function handle(msg) {
     originX += board.width + 400;
   }
   figma.viewport.scrollAndZoomIntoView(boards);
-  return { report: reportText(validation), built: true };
+  return { report: reportText(validation), counts: validation.counts, built: true };
 }
 
 if (typeof figma !== 'undefined') {
-  figma.showUI(__html__, { width: 460, height: 640 });
+  figma.showUI(__html__, { width: 480, height: 720 });
   figma.ui.onmessage = function (msg) {
     handle(msg).then(function (res) {
-      figma.ui.postMessage({ ok: true, report: res.report, built: res.built });
+      figma.ui.postMessage({ ok: true, report: res.report, counts: res.counts, built: res.built });
       if (res.built) figma.notify('修正指示ボードを生成しました');
     }).catch(function (e) {
       figma.ui.postMessage({ ok: false, report: 'エラー: ' + String((e && e.message) || e) });

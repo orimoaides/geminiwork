@@ -1,73 +1,512 @@
 <style>
-  body { margin: 0; padding: 14px; font: 12px/1.6 Inter, -apple-system, "Hiragino Sans", sans-serif; color: #1f2a37; }
-  label { display: block; font-weight: 600; margin: 12px 0 4px; }
-  label small { font-weight: 400; color: #5b6776; }
-  textarea { width: 100%; box-sizing: border-box; height: 96px; font: 11px/1.5 ui-monospace, Menlo, monospace; border: 1px solid #b8c0cc; border-radius: 6px; padding: 8px; resize: vertical; }
-  input[type=file] { width: 100%; }
-  .row { display: flex; gap: 8px; margin-top: 14px; }
-  button { flex: 1; font: inherit; padding: 9px; border-radius: 6px; border: 1px solid #0b5cab; background: #0b5cab; color: #fff; cursor: pointer; }
-  button.sub { background: #fff; color: #0b5cab; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 12px 14px 16px; font: 12px/1.6 Inter, -apple-system, "Hiragino Sans", sans-serif; color: #1f2a37; }
+  body.over { outline: 3px dashed #0b5cab; outline-offset: -6px; background: #f1f6fc; }
+  .lead { margin: 0 0 10px; padding: 8px 10px; background: #f4f6f8; border-radius: 6px; color: #47525f; font-size: 11px; }
+  .step { border: 1px solid #d9dee5; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; }
+  .step.done { border-color: #1a7f47; }
+  .step.bad { border-color: #c62828; }
+  .head { display: flex; align-items: center; gap: 8px; }
+  .num { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #5b6776; color: #fff; font-weight: 700; font-size: 11px; display: flex; align-items: center; justify-content: center; }
+  .done .num { background: #1a7f47; }
+  .bad .num { background: #c62828; }
+  .title { font-weight: 700; flex: 1; }
+  .title small { display: block; font-weight: 400; color: #5b6776; font-size: 11px; line-height: 1.4; }
+  .pick { flex: none; font: inherit; font-size: 11px; padding: 5px 10px; border: 1px solid #0b5cab; border-radius: 6px; background: #fff; color: #0b5cab; cursor: pointer; }
+  .status { margin: 6px 0 0 28px; font-size: 11px; color: #47525f; white-space: pre-wrap; word-break: break-all; }
+  .done .status { color: #14613a; }
+  .bad .status { color: #a11b1b; }
+  .thumbs { margin: 6px 0 0 28px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .thumbs figure { margin: 0; text-align: center; font-size: 10px; color: #5b6776; }
+  .thumbs img { display: block; height: 46px; max-width: 90px; object-fit: cover; border: 1px solid #b8c0cc; border-radius: 3px; background: #fff; }
+  details { margin: 6px 0 0 28px; }
+  summary { cursor: pointer; font-size: 11px; color: #0b5cab; }
+  textarea { width: 100%; height: 84px; margin-top: 6px; font: 11px/1.5 ui-monospace, Menlo, monospace; border: 1px solid #b8c0cc; border-radius: 6px; padding: 8px; resize: vertical; }
+  #gem { margin-left: 28px; width: calc(100% - 28px); }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .row button { flex: 1; font: inherit; font-weight: 700; padding: 9px; border-radius: 6px; border: 1px solid #0b5cab; background: #0b5cab; color: #fff; cursor: pointer; }
+  .row button.sub { background: #fff; color: #0b5cab; }
   button:disabled { opacity: .5; cursor: default; }
-  pre { margin: 12px 0 0; padding: 10px; background: #f4f6f8; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font: 11px/1.6 ui-monospace, Menlo, monospace; max-height: 190px; overflow: auto; }
+  #tiles { display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  #tiles div { border-radius: 6px; padding: 6px 4px; text-align: center; background: #f4f6f8; font-size: 10px; color: #47525f; line-height: 1.3; }
+  #tiles b { display: block; font-size: 17px; color: #1f2a37; }
+  #tiles .ng { background: #fdecec; } #tiles .ng b { color: #c62828; }
+  #tiles .at { background: #fff4e0; } #tiles .at b { color: #b45f06; }
+  #tiles .ok { background: #e8f5ee; } #tiles .ok b { color: #1a7f47; }
+  pre { margin: 10px 0 0; padding: 10px; background: #f4f6f8; border-radius: 6px; white-space: pre-wrap; word-break: break-all; font: 11px/1.6 ui-monospace, Menlo, monospace; max-height: 230px; overflow: auto; }
+  input[type=file] { display: none; }
 </style>
-<label>① キャプチャのバンドル <small>Chrome拡張で保存した .json（複数可）</small></label>
-<input type="file" id="files" accept=".json,application/json" multiple>
-<label>② Geminiの出力 <small>JSONをそのまま貼る</small></label>
-<textarea id="gem" placeholder='{ "schema": "change-requests/1", "items": [ ... ] }'></textarea>
-<label>③ 依頼書の本文 <small>任意。元ファイルから直接コピーして貼ると、引用の照合と抜け漏れ検出が効く</small></label>
-<textarea id="req" placeholder="PDFやExcelから文章をそのままコピーして貼る（Geminiの出力を貼らないこと）"></textarea>
+
+<p class="lead">ファイルは、この窓にまとめてドロップしても読み込めます（.json はキャプチャ、.docx / .xlsx は依頼書として扱います）。</p>
+
+<div class="step" id="s1">
+  <div class="head">
+    <span class="num">1</span>
+    <span class="title">現行サイトのキャプチャ<small>Chrome拡張の「① バンドルを保存」で出た .json（複数ページ可）</small></span>
+    <button class="pick" id="pick1">ファイルを選ぶ</button>
+  </div>
+  <div class="status" id="st1">まだ読み込まれていません。</div>
+  <input type="file" id="f1" accept=".json,application/json" multiple>
+</div>
+
+<div class="step" id="s2">
+  <div class="head">
+    <span class="num">2</span>
+    <span class="title">依頼書<small>Word（.docx）か Excel（.xlsx）。本文と貼られた画像を自動で取り出します</small></span>
+    <button class="pick" id="pick2">ファイルを選ぶ</button>
+  </div>
+  <div class="status" id="st2">任意。入れると、引用の照合・抜け漏れの検出・指示画像の自動配置が働きます。</div>
+  <div class="thumbs" id="th2"></div>
+  <details id="reqDetails">
+    <summary>本文を見る・手で貼る（PDFの依頼書はここに本文をコピーして貼る）</summary>
+    <textarea id="req" placeholder="元のファイルから文章をそのままコピーして貼る（Geminiの出力は貼らないこと）"></textarea>
+  </details>
+  <input type="file" id="f2" accept=".docx,.xlsx,.txt">
+</div>
+
+<div class="step" id="s3">
+  <div class="head">
+    <span class="num">3</span>
+    <span class="title">Geminiの出力<small>スキルが返したJSONを、そのまま貼る</small></span>
+  </div>
+  <textarea id="gem" placeholder='{ "schema": "change-requests/1", "items": [ ... ] }'></textarea>
+  <div class="status" id="st3">まだ貼られていません。</div>
+</div>
+
 <div class="row">
   <button id="check" class="sub">照合だけ行う</button>
   <button id="build">ボードを生成</button>
 </div>
+<div id="tiles"></div>
 <pre id="report">ここに照合結果が出ます。</pre>
-<script>
-  var report = document.getElementById('report');
-  var buttons = [document.getElementById('check'), document.getElementById('build')];
 
-  function readJson(file) {
-    return new Promise(function (resolve, reject) {
-      var fr = new FileReader();
-      fr.onload = function () {
-        try { resolve(JSON.parse(fr.result)); } catch (e) { reject(new Error(file.name + ' を読めません: ' + e.message)); }
-      };
-      fr.onerror = function () { reject(new Error(file.name + ' を読めません')); };
-      fr.readAsText(file);
-    });
+<script id="lib">
+// ---------- 依頼書のファイル（.docx / .xlsx）から、本文と画像を取り出す ----------
+// どちらもZIPの中にXMLと画像が入っている形式なので、ブラウザの機能だけで読める。外部には何も送らない。
+var DocParse = (function () {
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+  async function inflate(bytes) {
+    var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
   }
+
+  async function unzip(buf) {
+    var b = new Uint8Array(buf), i = b.length - 22;
+    while (i >= 0 && !(b[i] === 0x50 && b[i + 1] === 0x4b && b[i + 2] === 5 && b[i + 3] === 6)) i--;
+    if (i < 0) throw new Error('ファイルの形式を読めません（壊れているか、対応していない形式です）');
+    var n = u16(b, i + 10), off = u32(b, i + 16), entries = {}, dec = new TextDecoder('utf-8');
+    for (var k = 0; k < n; k++) {
+      var nameLen = u16(b, off + 28), extraLen = u16(b, off + 30), commentLen = u16(b, off + 32);
+      entries[dec.decode(b.subarray(off + 46, off + 46 + nameLen))] = { method: u16(b, off + 10), csize: u32(b, off + 20), lho: u32(b, off + 42) };
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    async function read(name) {
+      var e = entries[name];
+      if (!e) return null;
+      var start = e.lho + 30 + u16(b, e.lho + 26) + u16(b, e.lho + 28);
+      var data = b.subarray(start, start + e.csize);
+      return e.method === 0 ? data.slice() : await inflate(data);
+    }
+    return {
+      names: Object.keys(entries),
+      read: read,
+      text: async function (name) { var d = await read(name); return d ? dec.decode(d) : null; }
+    };
+  }
+
+  function xml(str) { return new DOMParser().parseFromString(str, 'application/xml'); }
+  function attr(el, local) {
+    for (var i = 0; i < el.attributes.length; i++) if (el.attributes[i].localName === local) return el.attributes[i].value;
+    return null;
+  }
+  function kids(el, local) {
+    var out = [];
+    for (var c = el.firstElementChild; c; c = c.nextElementSibling) if (c.localName === local) out.push(c);
+    return out;
+  }
+  function all(el, local) { return Array.prototype.slice.call(el.getElementsByTagNameNS('*', local)); }
+  function relsOf(str) {
+    var map = {};
+    if (!str) return map;
+    all(xml(str), 'Relationship').forEach(function (r) { map[r.getAttribute('Id')] = r.getAttribute('Target'); });
+    return map;
+  }
+  function resolve(base, target) {
+    if (target.charAt(0) === '/') return target.slice(1);
+    var parts = base.split('/');
+    parts.pop();
+    target.split('/').forEach(function (seg) { if (seg === '..') parts.pop(); else if (seg !== '.') parts.push(seg); });
+    return parts.join('/');
+  }
+
+  async function parseDocx(zip) {
+    var docXml = await zip.text('word/document.xml');
+    if (!docXml) throw new Error('Wordの本文が見つかりません（.docx ではない可能性があります）');
+    var rels = relsOf(await zip.text('word/_rels/document.xml.rels'));
+    var out = { text: '', images: [] };
+    function walk(el) {
+      var name = el.localName;
+      if (name === 'Fallback' || name === 'del' || name === 'instrText' || name === 'pPr' || name === 'rPr') return;
+      if (name === 't') { out.text += el.textContent; return; }
+      if (name === 'tab') { out.text += '\t'; return; }
+      if (name === 'br' || name === 'cr') { out.text += '\n'; return; }
+      if (name === 'blip' || name === 'imagedata') {
+        var rid = attr(el, 'embed') || attr(el, 'id');
+        if (rid && rels[rid]) out.images.push({ path: resolve('word/document.xml', rels[rid]), pos: out.text.length });
+      }
+      for (var c = el.firstElementChild; c; c = c.nextElementSibling) walk(c);
+      if (name === 'p') out.text += '\n';
+      if (name === 'tc') out.text += '\t';
+    }
+    walk(xml(docXml).documentElement);
+    return out;
+  }
+
+  function colIndex(ref) {
+    var m = /^([A-Z]+)/.exec(ref || ''), n = 0;
+    if (!m) return 0;
+    for (var i = 0; i < m[1].length; i++) n = n * 26 + (m[1].charCodeAt(i) - 64);
+    return n;
+  }
+
+  async function parseXlsx(zip) {
+    var wbXml = await zip.text('xl/workbook.xml');
+    if (!wbXml) throw new Error('Excelのブックが見つかりません（.xlsx ではない可能性があります）');
+    var wbRels = relsOf(await zip.text('xl/_rels/workbook.xml.rels'));
+    var shared = [], ssXml = await zip.text('xl/sharedStrings.xml');
+    if (ssXml) kids(xml(ssXml).documentElement, 'si').forEach(function (si) {
+      var t = '';
+      (function w(el) {
+        if (el.localName === 'rPh') return;
+        if (el.localName === 't') { t += el.textContent; return; }
+        for (var c = el.firstElementChild; c; c = c.nextElementSibling) w(c);
+      })(si);
+      shared.push(t);
+    });
+    var out = { text: '', images: [] };
+    var sheets = all(xml(wbXml), 'sheet');
+    for (var s = 0; s < sheets.length; s++) {
+      var path = resolve('xl/workbook.xml', wbRels[attr(sheets[s], 'id')] || '');
+      var sheetXml = await zip.text(path);
+      if (!sheetXml) continue;
+      var rows = {};
+      all(xml(sheetXml), 'row').forEach(function (row) {
+        var r = parseInt(row.getAttribute('r'), 10), cells = [];
+        kids(row, 'c').forEach(function (c) {
+          var t = c.getAttribute('t'), v = kids(c, 'v')[0], text = '';
+          if (t === 's' && v) text = shared[parseInt(v.textContent, 10)] || '';
+          else if (t === 'inlineStr') text = c.textContent;
+          else if (v) text = v.textContent;
+          if (text !== '') cells.push({ col: colIndex(c.getAttribute('r')), text: text });
+        });
+        cells.sort(function (a, b) { return a.col - b.col; });
+        if (cells.length) rows[r] = { cells: cells.map(function (c) { return c.text; }), shapes: [], images: [] };
+      });
+      // シートに貼られた画像と図形（吹き出しなど）を、置かれている行に結びつける。
+      var sheetRels = relsOf(await zip.text(path.replace(/([^\/]+)$/, '_rels/$1.rels')));
+      for (var rid in sheetRels) {
+        if (!/drawing/.test(sheetRels[rid]) || /vml/i.test(sheetRels[rid])) continue;
+        var dPath = resolve(path, sheetRels[rid]);
+        var dXml = await zip.text(dPath);
+        if (!dXml) continue;
+        var dRels = relsOf(await zip.text(dPath.replace(/([^\/]+)$/, '_rels/$1.rels')));
+        var anchors = [];
+        for (var a = xml(dXml).documentElement.firstElementChild; a; a = a.nextElementSibling) anchors.push(a);
+        anchors.forEach(function (anchor) {
+          var from = kids(anchor, 'from')[0];
+          var r = from ? parseInt(kids(from, 'row')[0].textContent, 10) + 1 : 1;
+          if (!rows[r]) rows[r] = { cells: [], shapes: [], images: [] };
+          all(anchor, 'blip').forEach(function (blip) {
+            var id = attr(blip, 'embed');
+            if (id && dRels[id]) rows[r].images.push(resolve(dPath, dRels[id]));
+          });
+          all(anchor, 'txBody').forEach(function (tb) {
+            var t = all(tb, 't').map(function (x) { return x.textContent; }).join('');
+            if (t) rows[r].shapes.push(t);
+          });
+        });
+      }
+      out.text += '【シート: ' + sheets[s].getAttribute('name') + '】\n';
+      Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).forEach(function (r) {
+        var row = rows[r];
+        if (row.cells.length) out.text += row.cells.join('\t') + '\n';
+        row.shapes.forEach(function (t) { out.text += t + '\n'; });
+        row.images.forEach(function (p) { out.images.push({ path: p, pos: out.text.length }); });
+      });
+    }
+    return out;
+  }
+
+  var MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', bmp: 'image/bmp', svg: 'image/svg+xml' };
+
+  // Figmaに置ける形（PNG・長辺1600pxまで）にそろえる。
+  async function toPng(bytes, path) {
+    var ext = (/\.([a-z0-9]+)$/i.exec(path) || [])[1] || '';
+    var mime = MIME[ext.toLowerCase()];
+    if (!mime) throw new Error('.' + ext + ' は表示できない画像形式');
+    var bmp = await createImageBitmap(new Blob([bytes], { type: mime }));
+    var scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(bmp.width * scale));
+    cv.height = Math.max(1, Math.round(bmp.height * scale));
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    var blob = await new Promise(function (res) { cv.toBlob(res, 'image/png'); });
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height, url: cv.toDataURL('image/png') };
+  }
+
+  // 戻り値: { name, kind, text, images: [{ n, name, pos, w, h, bytes, url }], skipped: [説明] }
+  async function readRequestFile(file) {
+    var ext = (/\.([a-z0-9]+)$/i.exec(file.name) || [])[1] || '';
+    ext = ext.toLowerCase();
+    if (ext === 'txt' || ext === 'md') return { name: file.name, kind: 'text', text: await file.text(), images: [], skipped: [] };
+    if (ext === 'pdf') throw new Error('PDFは自動で読めません。下の「本文を見る・手で貼る」を開き、PDFから本文をコピーして貼ってください。');
+    if (ext === 'doc' || ext === 'xls') throw new Error('古い形式（.' + ext + '）は読めません。Word・Excelで開き、.docx / .xlsx で保存し直してください。');
+    if (ext !== 'docx' && ext !== 'xlsx') throw new Error('.' + ext + ' は依頼書として読めません（.docx / .xlsx に対応）。');
+    var zip = await unzip(await file.arrayBuffer());
+    var parsed = ext === 'docx' ? await parseDocx(zip) : await parseXlsx(zip);
+    var images = [], skipped = [];
+    for (var i = 0; i < parsed.images.length; i++) {
+      var im = parsed.images[i], n = i + 1, short = im.path.split('/').pop();
+      try {
+        var raw = await zip.read(im.path);
+        if (!raw) throw new Error('ファイルの中に見つからない');
+        var png = await toPng(raw, im.path);
+        images.push({ n: n, name: short, pos: im.pos, w: png.w, h: png.h, bytes: png.bytes, url: png.url });
+      } catch (e) {
+        skipped.push('画像' + n + '（' + short + '）: ' + e.message);
+      }
+    }
+    return { name: file.name, kind: ext, text: parsed.text, images: images, skipped: skipped };
+  }
+
+  return { unzip: unzip, parseDocx: parseDocx, parseXlsx: parseXlsx, readRequestFile: readRequestFile };
+})();
+
+// ---------- 現行スクショから、依頼の対象箇所を切り抜く ----------
+var Thumbs = (function () {
   function toBytes(b64) {
     var bin = atob(b64), out = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
+  async function tileImages(bundle) {
+    if (!bundle.__imgs) {
+      bundle.__imgs = [];
+      for (var i = 0; i < bundle.tiles.length; i++) {
+        bundle.__imgs.push(await createImageBitmap(new Blob([toBytes(bundle.tiles[i].png)], { type: 'image/png' })));
+      }
+    }
+    return bundle.__imgs;
+  }
+  function findRect(bundle, id) {
+    for (var i = 0; i < bundle.sections.length; i++) {
+      var s = bundle.sections[i];
+      if (s.id === id) return s.rect;
+      for (var j = 0; j < s.items.length; j++) if (s.items[j].id === id) return s.items[j].rect;
+    }
+    return null;
+  }
+  // 対象の周りを少し広めに切り抜き、対象そのものを赤枠で示す。
+  async function crop(bundle, rect) {
+    var imgs = await tileImages(bundle), pad = 28;
+    var x0 = Math.max(0, rect.x - pad), y0 = Math.max(0, rect.y - pad);
+    var x1 = Math.min(bundle.page.w, rect.x + rect.w + pad), y1 = Math.min(bundle.page.h, rect.y + rect.h + pad);
+    if (y1 - y0 > 1400) y1 = y0 + 1400;
+    var rw = Math.max(8, x1 - x0), rh = Math.max(8, y1 - y0);
+    var s = Math.min(2, 848 / rw, 720 / rh);
+    var cv = document.createElement('canvas');
+    cv.width = Math.round(rw * s); cv.height = Math.round(rh * s);
+    var ctx = cv.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(s, 0, 0, s, -x0 * s, -y0 * s);
+    for (var i = 0; i < imgs.length; i++) ctx.drawImage(imgs[i], 0, bundle.tiles[i].y);
+    ctx.strokeStyle = '#e02424'; ctx.lineWidth = Math.max(2, 3 / s);
+    ctx.strokeRect(rect.x, rect.y, Math.min(rect.w, x1 - rect.x), Math.min(rect.h, y1 - rect.y));
+    var blob = await new Promise(function (res) { cv.toBlob(res, 'image/png'); });
+    return { bytes: new Uint8Array(await blob.arrayBuffer()), w: cv.width, h: cv.height };
+  }
+  // Geminiの出力に出てくる場所ID（依頼の対象と、素材元）ぶんの切り抜きを作る。
+  async function forDoc(doc, bundles) {
+    var out = [], seen = {}, byKey = {};
+    bundles.forEach(function (b) { byKey[b.pageKey] = b; });
+    async function add(page, ref) {
+      var key = (page && byKey[page]) ? page : (!page && bundles.length === 1 ? bundles[0].pageKey : null);
+      if (!key || !ref || seen[key + '|' + ref]) return;
+      var rect = findRect(byKey[key], ref);
+      if (!rect) return;
+      seen[key + '|' + ref] = true;
+      var c = await crop(byKey[key], rect);
+      out.push({ key: key + '|' + ref, bytes: c.bytes, w: c.w, h: c.h });
+    }
+    var items = (doc && Array.isArray(doc.items)) ? doc.items : [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      await add(it.page, it.ref);
+      var ms = Array.isArray(it.materials) ? it.materials : [];
+      for (var m = 0; m < ms.length; m++) if (ms[m] && ms[m].ref) await add(ms[m].page, ms[m].ref);
+    }
+    return out;
+  }
+  return { toBytes: toBytes, crop: crop, forDoc: forDoc, findRect: findRect };
+})();
+
+function parseGemText(text) {
+  var t = String(text || '').trim();
+  var fence = t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fence) t = fence[1].trim();
+  var start = t.indexOf('{'), end = t.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('JSONが見つかりません。{ から } までを貼ってください。');
+  var doc = JSON.parse(t.slice(start, end + 1));
+  if (!doc || !Array.isArray(doc.items)) throw new Error('"items" の一覧がありません。');
+  return doc;
+}
+</script>
+
+<script>
+  var state = { bundles: [], request: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var report = $('report'), buttons = [$('check'), $('build')];
+
+  function mark(step, cls, text) {
+    var el = $('s' + step);
+    el.classList.remove('done', 'bad');
+    if (cls) el.classList.add(cls);
+    $('st' + step).textContent = text;
+  }
+
+  function readJson(file) {
+    return file.text().then(function (t) {
+      var b;
+      try { b = JSON.parse(t); } catch (e) { throw new Error(file.name + ' を読めません: ' + e.message); }
+      if (!b || b.schema !== 'site-capture/1' || !Array.isArray(b.sections) || !Array.isArray(b.tiles)) throw new Error(file.name + ' はキャプチャのバンドルではありません。');
+      return b;
+    });
+  }
+
+  function loadBundles(files) {
+    return Promise.all(files.map(readJson)).then(function (loaded) {
+      // 同じページを読み直したら置き換える。
+      loaded.forEach(function (b) {
+        state.bundles = state.bundles.filter(function (x) { return x.pageKey !== b.pageKey; });
+        state.bundles.push(b);
+      });
+      mark(1, 'done', state.bundles.map(function (b) {
+        var n = 0;
+        b.sections.forEach(function (s) { n += s.items.length; });
+        return '✓ ' + b.pageKey + '　' + b.page.w + '×' + b.page.h + 'px・セクション' + b.sections.length + '・要素' + n + '（撮影 ' + String(b.capturedAt).slice(0, 10) + '）';
+      }).join('\n'));
+    }).catch(function (e) { mark(1, 'bad', e.message); });
+  }
+
+  function loadRequest(file) {
+    mark(2, null, file.name + ' を読み込み中…');
+    return DocParse.readRequestFile(file).then(function (r) {
+      state.request = r;
+      $('req').value = r.text;
+      $('th2').innerHTML = '';
+      r.images.forEach(function (im) {
+        var fig = document.createElement('figure'), img = document.createElement('img');
+        img.src = im.url;
+        fig.appendChild(img);
+        fig.appendChild(document.createTextNode('画像' + im.n));
+        $('th2').appendChild(fig);
+      });
+      var lines = ['✓ ' + r.name + '　本文 ' + r.text.replace(/\s/g, '').length + ' 文字・画像 ' + r.images.length + ' 枚'];
+      r.skipped.forEach(function (s) { lines.push('読み込めなかった画像 → ' + s); });
+      mark(2, 'done', lines.join('\n'));
+    }).catch(function (e) {
+      state.request = null;
+      $('th2').innerHTML = '';
+      mark(2, 'bad', e.message);
+      if (/PDF/.test(e.message)) $('reqDetails').open = true;
+    });
+  }
+
+  function route(files) {
+    var json = [], req = null, other = [];
+    files.forEach(function (f) {
+      if (/\.json$/i.test(f.name)) json.push(f);
+      else if (/\.(docx|xlsx|txt|md|pdf|doc|xls)$/i.test(f.name)) req = f;
+      else other.push(f.name);
+    });
+    if (json.length) loadBundles(json);
+    if (req) loadRequest(req);
+    if (other.length) report.textContent = '読めないファイル: ' + other.join('、');
+  }
+
+  function checkGem() {
+    var t = $('gem').value;
+    if (!t.trim()) { mark(3, null, 'まだ貼られていません。'); return null; }
+    try {
+      var doc = parseGemText(t);
+      mark(3, 'done', '✓ 依頼 ' + doc.items.length + ' 件' + (Array.isArray(doc.notes) ? '・連絡事項 ' + doc.notes.length + ' 件' : ''));
+      return doc;
+    } catch (e) {
+      mark(3, 'bad', 'JSONとして読めません: ' + e.message + '\nGeminiの返答のうち、コードの枠の中身だけを貼ってください。');
+      return null;
+    }
+  }
 
   function run(type) {
-    var files = Array.prototype.slice.call(document.getElementById('files').files);
-    var gemText = document.getElementById('gem').value;
-    if (!files.length) { report.textContent = '① のバンドルを選んでください。'; return; }
-    if (!gemText.trim()) { report.textContent = '② にGeminiの出力を貼ってください。'; return; }
+    if (!state.bundles.length) { report.textContent = '1 のキャプチャを読み込んでください。'; return; }
+    var doc = checkGem();
+    if (!doc) { report.textContent = '3 にGeminiの出力（JSON）を貼ってください。'; return; }
     buttons.forEach(function (b) { b.disabled = true; });
-    report.textContent = '処理中…';
-    Promise.all(files.map(readJson)).then(function (loaded) {
-      var bundles = [], tiles = [];
-      loaded.forEach(function (b) {
-        if (!b || b.schema !== 'site-capture/1' || !Array.isArray(b.sections)) throw new Error('キャプチャのバンドルではないファイルが含まれています。');
-        tiles.push(type === 'build' ? b.tiles.map(function (t) { return { y: t.y, h: t.h, bytes: toBytes(t.png) }; }) : []);
-        bundles.push({ pageKey: b.pageKey, url: b.url, title: b.title, capturedAt: b.capturedAt, page: b.page, sections: b.sections });
-      });
-      parent.postMessage({ pluginMessage: { type: type, bundles: bundles, tiles: tiles, gemText: gemText, requestText: document.getElementById('req').value } }, '*');
+    report.textContent = type === 'build' ? 'ボードを作っています…（画像が多いと数十秒かかります）' : '照合中…';
+    var build = type === 'build';
+    // 本文の欄を手で書き換えていたら、画像の位置がずれるので画像は使わない。
+    var reqText = $('req').value;
+    var imgs = (state.request && state.request.text === reqText) ? state.request.images : [];
+    Promise.resolve(build ? Thumbs.forDoc(doc, state.bundles) : []).then(function (thumbs) {
+      parent.postMessage({ pluginMessage: {
+        type: type,
+        bundles: state.bundles.map(function (b) { return { pageKey: b.pageKey, url: b.url, title: b.title, capturedAt: b.capturedAt, page: b.page, sections: b.sections }; }),
+        tiles: state.bundles.map(function (b) { return build ? b.tiles.map(function (t) { return { y: t.y, h: t.h, bytes: Thumbs.toBytes(t.png) }; }) : []; }),
+        gemText: $('gem').value,
+        requestText: reqText,
+        docImages: imgs.map(function (im) { return { n: im.n, name: im.name, pos: im.pos, w: im.w, h: im.h, bytes: build ? im.bytes : null }; }),
+        thumbs: thumbs
+      } }, '*');
     }).catch(function (e) {
       report.textContent = 'エラー: ' + e.message;
       buttons.forEach(function (b) { b.disabled = false; });
     });
   }
 
-  document.getElementById('check').addEventListener('click', function () { run('check'); });
-  document.getElementById('build').addEventListener('click', function () { run('build'); });
+  function showCounts(c) {
+    var el = $('tiles');
+    if (!c) { el.style.display = 'none'; return; }
+    var cells = [
+      ['依頼', c.total, ''], ['配置できた', c.placed, 'ok'], ['未配置', c.unplaced, c.unplaced ? 'at' : ''], ['要確認', c.review, c.review ? 'at' : ''],
+      ['照合NG', c.error, c.error ? 'ng' : 'ok'], ['注意', c.warn, c.warn ? 'at' : ''], ['同じ日付・文言', c.related, c.related ? 'at' : ''], ['素材の手配', c.materials, c.materials ? 'at' : '']
+    ];
+    el.innerHTML = cells.map(function (x) { return '<div class="' + x[2] + '"><b>' + x[1] + '</b>' + x[0] + '</div>'; }).join('');
+    el.style.display = 'grid';
+  }
+
+  $('pick1').addEventListener('click', function () { $('f1').click(); });
+  $('pick2').addEventListener('click', function () { $('f2').click(); });
+  $('f1').addEventListener('change', function () { route(Array.prototype.slice.call(this.files)); this.value = ''; });
+  $('f2').addEventListener('change', function () { route(Array.prototype.slice.call(this.files)); this.value = ''; });
+  $('gem').addEventListener('input', checkGem);
+  $('check').addEventListener('click', function () { run('check'); });
+  $('build').addEventListener('click', function () { run('build'); });
+
+  document.addEventListener('dragover', function (e) { e.preventDefault(); document.body.classList.add('over'); });
+  document.addEventListener('dragleave', function () { document.body.classList.remove('over'); });
+  document.addEventListener('drop', function (e) {
+    e.preventDefault();
+    document.body.classList.remove('over');
+    if (e.dataTransfer && e.dataTransfer.files.length) route(Array.prototype.slice.call(e.dataTransfer.files));
+  });
+
   window.onmessage = function (e) {
     var m = e.data && e.data.pluginMessage;
-    if (!m) return;
+    if (!m || m.type) return;
     report.textContent = m.report;
+    showCounts(m.ok ? m.counts : null);
     buttons.forEach(function (b) { b.disabled = false; });
   };
 </script>

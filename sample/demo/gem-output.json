@@ -1,0 +1,76 @@
+{
+  "schema": "change-requests/1",
+  "items": [
+    {
+      "id": "R01", "type": "テキスト", "certainty": "具体", "page": "pc:/", "ref": "S02-02", "ref_basis": "一覧",
+      "ref_reason": "依頼の「創業30年。」が S02-02 の文言の冒頭と一致",
+      "summary": "キャッチコピー下の「創業30年。」を「創業31年。」に変更",
+      "quote": "1. トップのキャッチコピー下の文章\n「創業30年。」を「創業31年。」に変更してください。年明けから切り替えたいです。",
+      "quote_in_image": false, "source": "request-demo.docx 項目1",
+      "before": "創業30年。", "after": "創業31年。",
+      "image_note": "項目1の下のスクショ（赤枠つき）", "images": [1], "materials": [], "questions": []
+    },
+    {
+      "id": "R02", "type": "テキスト", "certainty": "具体", "page": "pc:/", "ref": "S04-05", "ref_basis": "一覧",
+      "ref_reason": "依頼の「税込 85万円〜」が料金表の浴室交換の行 S04-05 と一致",
+      "summary": "料金表の浴室交換を「税込 85万円〜」から「税込 89万円〜」に変更",
+      "quote": "2. 料金表\n浴室交換の金額を「税込 85万円〜」から「税込 89万円〜」に変更してください。",
+      "quote_in_image": false, "source": "request-demo.docx 項目2",
+      "before": "税込 85万円〜", "after": "税込 89万円〜",
+      "image_note": "項目2の下のスクショ（赤枠つき）", "images": [2], "materials": [], "questions": []
+    },
+    {
+      "id": "R03", "type": "画像", "certainty": "具体", "page": "pc:/", "ref": "S03-08", "ref_basis": "一覧",
+      "ref_reason": "「サービスの外壁塗装の写真」が S03-08（alt=外壁塗装の施工例）に対応",
+      "summary": "サービス欄の外壁塗装の写真を、新しい施工例の写真に差し替え",
+      "quote": "3. サービスの外壁塗装の写真\n新しい施工例の写真に差し替えてください。写真は別途お送りします。",
+      "quote_in_image": false, "source": "request-demo.docx 項目3",
+      "before": null, "after": null,
+      "image_note": "項目3の下のスクショ（赤枠つき）", "images": [3],
+      "materials": [{ "what": "新しい施工例の写真", "kind": "別途送付", "page": null, "ref": null }],
+      "questions": ["新しい施工例の写真はいつ届くか"]
+    },
+    {
+      "id": "R04", "type": "画像", "certainty": "過去参照", "page": "pc:/", "ref": "S05-02", "ref_basis": "一覧",
+      "ref_reason": "「相談会のバナー」が S05-02（alt=春のリフォーム相談会のバナー）に対応",
+      "summary": "相談会のバナーを、去年の夏のバナーをベースに冬用へ作り直す",
+      "quote": "4. 相談会のバナー\n去年の夏のキャンペーンで使ったバナーをベースに、冬用に作り直してほしいです。日付は追って連絡します。",
+      "quote_in_image": false, "source": "request-demo.docx 項目4",
+      "before": null, "after": null,
+      "image_note": "項目4の下のスクショ", "images": [4],
+      "materials": [{ "what": "去年の夏のキャンペーンで使ったバナー", "kind": "過去の制作物", "page": null, "ref": null }],
+      "questions": ["去年の夏のキャンペーンのバナーのデータはどこにあるか", "掲載する日付が未定（追って連絡とのこと）"]
+    },
+    {
+      "id": "R05", "type": "レイアウト", "certainty": "抽象", "page": "pc:/", "ref": "S06", "ref_basis": "一覧",
+      "ref_reason": "「お客様の声」がセクション S06 の見出しと一致。対象の要素は特定できないためセクション全体を指定",
+      "summary": "お客様の声の見せ方を変更したい（具体的な内容は未定）",
+      "quote": "5. お客様の声\nもう少し信頼感が出る感じにしたいです。前に別のページでやったような見せ方があった気がします。",
+      "quote_in_image": false, "source": "request-demo.docx 項目5",
+      "before": null, "after": null, "image_note": null, "images": [],
+      "materials": [{ "what": "前に別のページでやったような見せ方", "kind": "別ページ・別サイト", "page": null, "ref": null }],
+      "questions": ["「前に別のページでやったような見せ方」がどのページのどの表現を指すか", "「信頼感が出る感じ」の具体的な要望"]
+    },
+    {
+      "id": "R06", "type": "テキスト", "certainty": "具体", "page": "pc:/", "ref": "S07-03", "ref_basis": "一覧",
+      "ref_reason": "依頼の現行文が S07-03 の文言と一致",
+      "summary": "お知らせの年末年始休業日を 12月27日〜1月5日 に修正",
+      "quote": "6. お知らせ\n「年末年始の休業日は12月28日から1月4日までです。」を「年末年始の休業日は12月27日から1月5日までです。」に修正してください。",
+      "quote_in_image": false, "source": "request-demo.docx 項目6",
+      "before": "年末年始の休業日は12月28日から1月4日までです。", "after": "年末年始の休業日は12月27日から1月5日までです。",
+      "image_note": null, "images": [], "materials": [], "questions": []
+    },
+    {
+      "id": "R07", "type": "テキスト", "certainty": "具体", "page": "pc:/", "ref": "S08-07", "ref_basis": "一覧",
+      "ref_reason": "項目7の画像の赤枠が会社概要の電話番号を囲んでおり、S08-07「045-000-0000」に対応",
+      "summary": "会社概要の電話番号を、画像の赤字のとおり 045-000-1111 に変更",
+      "quote": "7. 電話番号\n下の画像の赤字のとおりに直してください。",
+      "quote_in_image": false, "source": "request-demo.docx 項目7",
+      "before": "045-000-0000", "after": "045-000-1111",
+      "image_note": "項目7の下のスクショ（赤字で「045-000-1111 に変更」）", "images": [5], "materials": [], "questions": []
+    }
+  ],
+  "notes": [
+    { "summary": "公開は 12月15日（火）の午前中", "quote": "公開は 12月15日（火）の午前中でお願いします。", "source": "request-demo.docx 冒頭" }
+  ]
+}

@@ -2,7 +2,7 @@
   "name": "change-request-flow",
   "private": true,
   "scripts": {
-    "test": "node tests/capture.test.js && node tests/core.test.js && node tests/board-preview.test.js"
+    "test": "node tests/capture.test.js && node tests/core.test.js && node tests/board-preview.test.js && node tests/e2e.test.js docx && node tests/e2e.test.js xlsx"
   },
   "devDependencies": {
     "playwright-core": "^1.65.2"

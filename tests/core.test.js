@@ -17,7 +17,7 @@ function test(name, fn) { fn(); n++; console.log('  OK  ' + name); }
 
 test('正しい出力: 照合NGも注意も0件、7件中6件を配置', () => {
   const v = core.validate(fresh(), [bundle], requestText);
-  assert.deepStrictEqual(v.counts, { total: 7, placed: 6, unplaced: 1, review: 3, error: 0, warn: 0, related: 0 });
+  assert.deepStrictEqual(v.counts, { total: 7, placed: 6, unplaced: 1, review: 3, error: 0, warn: 0, related: 0, materials: 2 });
 });
 
 test('正しい出力: 引用されない行は挨拶と表題だけ', () => {
