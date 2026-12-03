@@ -204,4 +204,51 @@ test('変更後が一部分だけ（「12/13」）でも、依頼文が名指し
   assert.ok(!rel(v).some((x) => x.includes('11/23')));
 });
 
+// ---- 手元にない素材（過去の制作物の転用など）と、依頼書の画像の割り当て ----
+test('過去・別素材の言い回しを拾う（去年・転用・別途 など）。ふつうの文は拾わない', () => {
+  assert.deepStrictEqual(core.pastHints('昔のサイトのこのバナーを転用してください'), ['昔の', '転用']);
+  assert.deepStrictEqual(core.pastHints('去年の夏のバナーをベースに。画像は別途お送りします'), ['去年', 'ベースに', '別途']);
+  assert.deepStrictEqual(core.pastHints('「85万円〜」を「89万円〜」に変更してください'), []);
+});
+
+test('転用の依頼なのに素材も確認事項も書かれていなければ注意を出し、手配リストには載せる', () => {
+  const v = core.validate(dateDoc({ quote: '昔のサイトのこのバナーを転用してください', before: null, after: null, type: '画像', ref: 'S01-01' }), [mini], '');
+  assert.ok(v.results[0].issues.some((i) => i.msg.includes('過去の制作物や別の素材への言及')));
+  assert.strictEqual(v.counts.materials, 1);
+  assert.strictEqual(v.results[0].needsReview, true);
+  assert.ok(core.reportText(v).includes('[素材] R01: ［言及あり］「昔の」「転用」'));
+});
+
+test('素材が書かれていれば注意は出ず、手配リストに種類つきで載る', () => {
+  const v = core.validate(dateDoc({ quote: '昔のサイトのこのバナーを転用してください', before: null, after: null, type: '画像', ref: 'S01-01', certainty: '過去参照',
+    materials: [{ what: '昔のサイトのバナー', kind: '過去の制作物', page: null, ref: null }] }), [mini], '');
+  assert.deepStrictEqual(v.results[0].issues, []);
+  assert.ok(core.reportText(v).includes('[素材] R01: ［過去の制作物］昔のサイトのバナー'));
+});
+
+test('素材元の場所が読み込んだページにあれば結びつけ、なければ注意を出す', () => {
+  const ok = core.validate(dateDoc({ materials: [{ what: '増額バナー', kind: '別ページ・別サイト', page: 'sp:/cp/', ref: 'S01-01' }] }), [mini], '');
+  assert.strictEqual(ok.results[0].materials[0].ref.id, 'S01-01');
+  const ng = core.validate(dateDoc({ materials: [{ what: '増額バナー', kind: '別ページ・別サイト', page: 'sp:/cp/', ref: 'S99-01' }] }), [mini], '');
+  assert.ok(ng.results[0].issues.some((i) => i.msg.includes('素材の場所')));
+});
+
+test('依頼書の画像: 位置で割り当て、Geminiの申告と食い違えば目で確認、どれにも属さなければ「紐づかない画像」', () => {
+  const req = '表紙\n1. 期間\n開催期間を12/13まで延長\n2. 見出し\n見出しを12月に変更\n';
+  const doc = dateDoc();
+  doc.items.push(Object.assign({}, doc.items[0], { id: 'R02', quote: '2. 見出し\n見出しを12月に変更', ref: 'S02-04', before: null, after: null }));
+  const at = (t) => req.indexOf(t) + t.length;
+  const imgs = [{ n: 1, pos: 2 }, { n: 2, pos: at('開催期間を12/13まで延長\n') }, { n: 3, pos: req.length }];
+  const v = core.validate(doc, [mini], req, imgs);
+  assert.deepStrictEqual(v.orphanImages, [1]);
+  assert.deepStrictEqual(v.results[0].images, [2]);
+  assert.deepStrictEqual(v.results[1].images, [3]);
+  doc.items[0].images = [3];
+  const w = core.validate(doc, [mini], req, imgs);
+  assert.ok(w.results[0].images.includes(3));
+  assert.ok(w.results[0].imageNotes[0].includes('R02 の近くにある'));
+  doc.items[0].images = [9];
+  assert.ok(core.validate(doc, [mini], req, imgs).results[0].issues.some((i) => i.msg.includes('画像9 は依頼書のファイルに存在しない')));
+});
+
 console.log('\n' + n + ' 件すべて成功');

@@ -1,0 +1,160 @@
+{
+  "schema": "change-requests/1",
+  "items": [
+    {
+      "id": "R01",
+      "type": "画像",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S02-01",
+      "ref_basis": "スクショ",
+      "ref_reason": "スクショ上部の大きな画像 S02-01（file=mv.webp）内に「BLACK FRIDAY」と書かれた金色のロゴが確認できる",
+      "summary": "いちばん上の大きな画像の「BLACK FRIDAY」のロゴ部分を「年末大感謝祭」のロゴに差し替える",
+      "quote": "​1. いちばん上の大きな画像\n「BLACK FRIDAY」と書かれた金色のロゴ部分を、「年末大感謝祭」のロゴに差し替えてください。（添付1）",
+      "quote_in_image": false,
+      "source": "request-vision.txt 項目1",
+      "before": null,
+      "after": null,
+      "image_note": "添付1",
+      "images": [
+        1
+      ],
+      "materials": [],
+      "questions": []
+    },
+    {
+      "id": "R02",
+      "type": "画像",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S02-01",
+      "ref_basis": "スクショ",
+      "ref_reason": "スクショの S02-01 の赤枠内に黄色いプレゼント箱のイラストが確認でき、セクション一覧に個別のアイコン要素がないため S02-01 を選択",
+      "summary": "黄色いプレゼント箱のアイコンを雪だるまのアイコンに変える",
+      "quote": "2. プレゼント箱のアイコン\n黄色いプレゼント箱のアイコンを、雪だるまのアイコンに変えてください。",
+      "quote_in_image": false,
+      "source": "request-vision.txt 項目2",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "images": [],
+      "materials": [
+        {
+          "what": "雪だるまのアイコン",
+          "kind": "その他",
+          "page": null,
+          "ref": null
+        }
+      ],
+      "questions": []
+    },
+    {
+      "id": "R03",
+      "type": "画像",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S05-03",
+      "ref_basis": "一覧",
+      "ref_reason": "「LINEの緑色のボタンの文言『友だち追加』」が S05-03（画像: alt=「友だち追加」 file=add-friend.png）と一致",
+      "summary": "LINEの緑色のボタンの文言を「友だち追加」から「LINEで最新情報を受け取る」に変更する",
+      "quote": "3. 緑色のボタン\nLINEの緑色のボタンの文言を「友だち追加」から「LINEで最新情報を受け取る」に変更してください。",
+      "quote_in_image": false,
+      "source": "request-vision.txt 項目3",
+      "before": "友だち追加",
+      "after": "LINEで最新情報を受け取る",
+      "image_note": null,
+      "images": [],
+      "materials": [],
+      "questions": []
+    },
+    {
+      "id": "R04",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S04-11",
+      "ref_basis": "一覧",
+      "ref_reason": "S04-B2 の表内で「新しい電話番号 で契約」（S04-10）と「LINEMO ベストプランV」（S04-05）に対応する「6,000円相当」が S04-11 と一致",
+      "summary": "通常特典の表の新しい電話番号で契約・ベストプランVの「6,000円相当」を「7,000円相当」に変更する",
+      "quote": "4. 通常特典の表\n新しい電話番号で契約・ベストプランVの「6,000円相当」を「7,000円相当」に変更してください。",
+      "quote_in_image": false,
+      "source": "request-vision.txt 項目4",
+      "before": "6,000円相当",
+      "after": "7,000円相当",
+      "image_note": null,
+      "images": [],
+      "materials": [],
+      "questions": []
+    },
+    {
+      "id": "R05",
+      "type": "テキスト",
+      "certainty": "具体",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": "S04-15",
+      "ref_basis": "一覧",
+      "ref_reason": "依頼の「2026/11/23〜12/6」が S04-15「開催中2026/11/23〜12/6」に含まれている",
+      "summary": "週替わり特典の開催期間「2026/11/23〜12/6」を「2026/12/7〜12/13」に変更する",
+      "quote": "5. 週替わり特典の開催期間\n「2026/11/23〜12/6」を「2026/12/7〜12/13」に変更してください。",
+      "quote_in_image": false,
+      "source": "request-vision.txt 項目5",
+      "before": "開催中2026/11/23〜12/6",
+      "after": "2026/12/7〜12/13",
+      "image_note": null,
+      "images": [],
+      "materials": [],
+      "questions": []
+    },
+    {
+      "id": "R06",
+      "type": "削除",
+      "certainty": "具体",
+      "page": null,
+      "ref": null,
+      "ref_basis": null,
+      "ref_reason": "セクション一覧およびスクショのページ下部に「よくある質問」コーナーが存在しないため特定できない",
+      "summary": "ページ下部のよくある質問コーナーの1問目を削除する",
+      "quote": "6. よくある質問\nページ下部のよくある質問コーナーの1問目を削除してください。",
+      "quote_in_image": false,
+      "source": "request-vision.txt 項目6",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "images": [],
+      "materials": [],
+      "questions": [
+        "現行ページのセクション一覧に「よくある質問」コーナーが見当たらないが、どのページ・箇所の修正か"
+      ]
+    },
+    {
+      "id": "R07",
+      "type": "その他",
+      "certainty": "過去参照",
+      "page": "sp:/campaign/syukakusai/",
+      "ref": null,
+      "ref_basis": null,
+      "ref_reason": "「全体」を対象としており特定の1要素・1セクションに絞れないため",
+      "summary": "ページ全体を去年の年末にやったような年末らしい雰囲気にする",
+      "quote": "7. 全体\nもう少し年末らしい雰囲気にしたいです。去年の年末にやったような感じで。",
+      "quote_in_image": false,
+      "source": "request-vision.txt 項目7",
+      "before": null,
+      "after": null,
+      "image_note": null,
+      "images": [],
+      "materials": [
+        {
+          "what": "去年の年末にやったもの",
+          "kind": "過去の制作物",
+          "page": null,
+          "ref": null
+        }
+      ],
+      "questions": [
+        "去年の年末に実施したページの制作物・デザインデータはどこにあるか",
+        "具体的にどの要素のデザイン・色味・文言を変更するか"
+      ]
+    }
+  ],
+  "notes": []
+}
