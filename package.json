@@ -2,9 +2,11 @@
   "name": "change-request-flow",
   "private": true,
   "scripts": {
-    "test": "node tests/capture.test.js && node tests/core.test.js && node tests/board-preview.test.js && node tests/e2e.test.js docx && node tests/e2e.test.js xlsx"
+    "test": "node tests/capture.test.js && node tests/core.test.js && node tests/board-preview.test.js && node tests/e2e.test.js docx && node tests/e2e.test.js xlsx && tsc -p tests/tsconfig.figma.json && echo '型検査 OK'"
   },
   "devDependencies": {
-    "playwright-core": "^1.65.2"
+    "@figma/plugin-typings": "^1.143.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^7.0.2"
   }
 }

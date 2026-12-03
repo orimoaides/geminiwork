@@ -457,7 +457,9 @@ function mkPanel(name, strokeColor, weight) {
   return f;
 }
 
+/** @returns {SolidPaint} */
 function solid(c, opacity) {
+  /** @type {{type: 'SOLID', color: RGB, opacity?: number}} */
   var p = { type: 'SOLID', color: c };
   if (opacity != null) p.opacity = opacity;
   return p;

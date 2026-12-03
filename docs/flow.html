@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>修正依頼 → Figmaボード 整理フロー</title>
+<style>
+  :root { --ink: #1f2a37; --muted: #5b6776; --line: #d5dbe3; --human: #0b5cab; --tool: #1a7f47; --ai: #7c3aed; --guard: #b45f06; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px 44px 56px; width: 1480px; font: 15px/1.7 "Hiragino Sans", "Noto Sans JP", -apple-system, sans-serif; color: var(--ink); background: #fff; }
+  h1 { font-size: 30px; margin: 0 0 6px; }
+  h2 { font-size: 22px; margin: 56px 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 22px; max-width: 1100px; }
+  .legend { display: flex; gap: 22px; margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+  .flow { display: grid; grid-template-columns: 150px 1fr 1fr 1fr 1fr; border-top: 2px solid var(--ink); }
+  .flow > div { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .flow > .th { font-weight: 700; font-size: 13px; color: var(--muted); padding: 10px 16px; border-bottom: 1px solid var(--ink); }
+  .step { font-weight: 700; font-size: 17px; background: #f4f6f8; position: relative; }
+  .step small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 2px; }
+  .step:not(.last)::after { content: "▼"; position: absolute; left: 20px; bottom: -11px; font-size: 13px; color: var(--ink); background: #fff; line-height: 1; z-index: 1; }
+  .h { border-left: 4px solid var(--human); }
+  .t { border-left: 4px solid var(--tool); }
+  .o { border-left: 4px solid var(--line); background: #fbfcfd; }
+  .g { border-left: 4px solid var(--guard); background: #fffaf2; }
+  .a { border-left-color: var(--ai); }
+  ul { margin: 0; padding-left: 18px; }
+  li { margin: 2px 0; }
+  code { font: 13px ui-monospace, Menlo, monospace; background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+  .time { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 400; color: #fff; background: var(--ink); border-radius: 10px; padding: 1px 9px; }
+  table { border-collapse: collapse; width: 100%; border-top: 2px solid var(--ink); }
+  th { text-align: left; font-size: 13px; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--ink); }
+  td { vertical-align: top; padding: 13px 14px; border-bottom: 1px solid var(--line); }
+  td:first-child { font-weight: 700; width: 210px; background: #f4f6f8; }
+  td .ex { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 4px; padding: 0 7px; color: #fff; margin-right: 4px; }
+  .blue { background: #1c6be0; } .orange { background: #d97706; } .purple { background: #7c3aed; } .red { background: #dc2626; } .green { background: #05875c; } .gray { background: #5b6776; }
+</style>
+</head>
+<body>
+
+<h1>修正依頼 → Figmaボード 整理フロー</h1>
+<p class="lead">依頼書が届いてから、デザイナー・コーダーが作業を始められるボードができるまで。AIを使うのは ② のGeminiだけで、① と ③ の道具はAIを使わず手元のパソコンの中だけで動きます。</p>
+<div class="legend">
+  <span style="--c: var(--human)">人がやること</span>
+  <span style="--c: var(--tool)">道具が自動でやること</span>
+  <span style="--c: var(--ai)">Geminiがやること</span>
+  <span style="--c: var(--guard)">間違いを止める仕組み</span>
+</div>
+
+<div class="flow">
+  <div class="th">段階</div><div class="th">人がやること</div><div class="th">道具・Geminiがやること</div><div class="th">出てくるもの</div><div class="th">間違いをどこで止めるか</div>
+
+  <div class="step">① 撮る<small>Chrome拡張</small><span class="time">約1分／ページ</span></div>
+  <div class="h"><ul><li>対象ページをChromeで開く</li><li>拡張の「PC幅で撮る」か「SP幅で撮る」を押す</li><li>結果のタブで「① バンドルを保存」を押す</li></ul></div>
+  <div class="t"><ul><li>ページを上から下まで丸ごと撮る</li><li>ページを区画に分け、番号を振る<br><code>S04</code>＝セクション、<code>S04-15</code>＝文や画像、<code>S04-B1</code>＝カードや表</li><li>番号を書き込んだスクショを作る</li></ul></div>
+  <div class="o"><ul><li><b>バンドル</b>（.json）→ ③ で使う</li><li><b>セクション一覧</b>（文字）→ ② で貼る</li><li><b>IDつきスクショ</b>（画像）→ ② で貼る</li></ul></div>
+  <div class="g">番号と文言は、ページを機械で実測したもの。Geminiは場所をこの番号でしか答えられないので、存在しない場所を作れない。</div>
+
+  <div class="step">② 分ける<small>Geminiのスキル</small><span class="time">約2分</span></div>
+  <div class="h"><ul><li>Geminiで <code>/site-change-request-triage</code> を呼ぶ</li><li>依頼書のファイルを添付する</li><li>セクション一覧を貼る（IDつきスクショも貼ると、見た目で指された場所に強くなる）</li><li>返ってきたJSONをコピーする</li></ul></div>
+  <div class="t a"><ul><li>依頼書を読み、依頼を1件ずつに分ける</li><li>各依頼の場所を、一覧の番号で答える</li><li>依頼書の文章を一字一句そのまま引用する</li><li>手元にない素材（過去のバナーなど）を書き出す</li><li>公開日時などの連絡事項を分けて書く</li></ul></div>
+  <div class="o"><ul><li><b>JSON</b>（依頼の一覧）<br>場所の番号／現行と変更後の文言／原文の引用／確度（具体・過去参照・抽象）／必要な素材／確認事項</li></ul></div>
+  <div class="g">解釈・提案・推測をさせない指示にしてある。「前回と同じ」のような依頼は中身を想像させず、「何が分かれば作業できるか」を確認事項に書かせる。</div>
+
+  <div class="step">③ 検査して組む<small>Figmaプラグイン</small><span class="time">約1分</span></div>
+  <div class="h"><ul><li>Figmaでプラグインを開く</li><li>バンドルと依頼書（.docx / .xlsx）をドロップする</li><li>GeminiのJSONを貼る</li><li>「ボードを生成」を押す</li></ul></div>
+  <div class="t"><ul><li>依頼書から本文と貼られた画像を取り出す</li><li>GeminiのJSONを、依頼書の原文とページの実測に突き合わせる</li><li>スクショの上に枠とカードを並べる</li><li>カードに、現行の切り抜きと依頼書の画像を載せる</li></ul></div>
+  <div class="o"><ul><li><b>Figmaボード</b></li><li><b>検査結果</b>（照合NG・注意・要確認の件数と中身）</li></ul></div>
+  <div class="g"><ul><li>引用が原文にない → 赤（作り話・言い換え）</li><li>場所の番号がない／文言が合わない → 赤・注意</li><li>依頼書の行がどの依頼にも入っていない → 抜け漏れ</li><li>同じ日付・文言が別の場所にも残っている → 点線の枠</li><li>過去の素材への言及が素材リストにない → 注意</li></ul></div>
+
+  <div class="step">④ 確かめる<small>人の目</small><span class="time">5〜10分</span></div>
+  <div class="h"><ul><li>赤い枠・赤い文字を直す</li><li>右上の「素材の手配リスト」を見て、素材を探すか依頼主に頼む</li><li>点線の枠（同じ日付・文言）を直すか依頼主に確認する</li><li>「未配置」「引用されていない行」を見る</li></ul></div>
+  <div class="t">—</div>
+  <div class="o"><ul><li><b>作業に回せるボード</b></li><li>依頼主への確認事項の一覧（カードの「確認事項」をそのまま使える）</li></ul></div>
+  <div class="g">人が見るのは、印が付いたところだけ。印がないカードは、引用・場所・文言のすべてが機械検査を通っている。</div>
+
+  <div class="step last">⑤ 作業する<small>デザイナー・コーダー</small></div>
+  <div class="h"><ul><li>ボードのカードを上から順に対応する</li><li>カードの「ステータス」を書き換えて進み具合を残す</li></ul></div>
+  <div class="t">—</div>
+  <div class="o">コードの修正、画像の作り直し</div>
+  <div class="g">カードには原文の引用と出典が載っているので、迷ったら依頼書の元の文章に戻れる。</div>
+</div>
+
+<h2>依頼の種類ごとに、何が起きるか</h2>
+<p class="lead">依頼書にはいろいろな書き方の依頼が混ざります。種類ごとに、Geminiが何を出し、ボードにどう現れ、人が何をするかをまとめました。</p>
+<table>
+  <tr><th>依頼の種類</th><th>Geminiが出すもの</th><th>ボードでの見え方</th><th>人がやること</th></tr>
+  <tr>
+    <td>文言・数字がはっきり書かれている<span class="ex">「85万円〜」を「89万円〜」に</span></td>
+    <td>場所の番号、現行と変更後の文言、確度＝具体</td>
+    <td><span class="chip blue">青い枠</span>現行の切り抜きと、現行・変更後の文言が並ぶ</td>
+    <td>そのまま作業に回す</td>
+  </tr>
+  <tr>
+    <td>日付や文言の一部だけが変わる<span class="ex">期間を「11/23〜12/6」から「12/7〜12/13」に</span></td>
+    <td>依頼書が指した1か所だけを書く（ほかの場所は探させない）</td>
+    <td><span class="chip blue">青い枠</span>に加えて、同じ日付が残る別の場所に<span class="chip gray">点線の枠「R01 と同じ？」</span></td>
+    <td>点線の場所も直すのかを依頼主に確認する。バナー画像の中の日付は特に見落としやすい</td>
+  </tr>
+  <tr>
+    <td>スクショに赤字で書き込まれている<span class="ex">「下の画像の赤字のとおりに」</span></td>
+    <td>画像を読んで場所と変更後の文言を書く。どの画像かを番号で書く</td>
+    <td>カードに依頼書の画像がそのまま載る。変更後の文言には「画像と見比べて確認」の注意</td>
+    <td>カードの画像と変更後の文言を見比べる（画像の中の文字は機械で照合できないため）</td>
+  </tr>
+  <tr>
+    <td>過去の制作物や別の場所の素材を使う<span class="ex">「去年の夏のバナーをベースに」「昔のサイトのバナーを転用」「画像は別途送ります」</span></td>
+    <td>確度＝過去参照。必要な素材を <code>materials</code> に書き出す。中身は推測しない</td>
+    <td><span class="chip orange">橙の枠</span>カードに「手配が要る素材」。ボード右上の<span class="chip orange">素材の手配リスト</span>に全件がまとまる</td>
+    <td>作業の前に、リストの素材を探すか依頼主に頼む。Geminiが書き漏らしても、言い回し（去年・転用・別途 など）から機械が拾って注意を出す</td>
+  </tr>
+  <tr>
+    <td>方向性だけが書かれている<span class="ex">「もう少し信頼感が出る感じに」</span></td>
+    <td>確度＝抽象。場所はセクション単位。確認したいことを質問として書く</td>
+    <td><span class="chip purple">紫の枠</span>カードに「確認事項」</td>
+    <td>確認事項を依頼主に聞く。答えが出るまで作業しない</td>
+  </tr>
+  <tr>
+    <td>場所が分からない<span class="ex">このページにない「スタッフ紹介」の写真</span></td>
+    <td>場所は空のまま。理由と質問を書く</td>
+    <td>右の「未配置」の列に並ぶ</td>
+    <td>別のページの話なら、そのページも撮ってやり直す。分からなければ依頼主に聞く</td>
+  </tr>
+  <tr>
+    <td>修正ではない連絡<span class="ex">「12/7 10:00 に公開」「注釈は変更なし」</span></td>
+    <td>依頼ではなく <code>notes</code>（連絡事項）に書く</td>
+    <td>右上の「連絡事項」のカード</td>
+    <td>作業の前に読む</td>
+  </tr>
+  <tr>
+    <td>Geminiが間違えた・作った<span class="ex">引用の言い換え、存在しない場所、依頼の取りこぼし</span></td>
+    <td>—</td>
+    <td><span class="chip red">赤い枠・赤い文字</span>、または「引用されていない行」のカード</td>
+    <td>依頼書の原文を見て直す。件数が多いときはGeminiに出し直させる</td>
+  </tr>
+</table>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "allowJs": true, "checkJs": true, "noEmit": true, "strict": false, "target": "es2017", "lib": ["es2017"],
+    "typeRoots": ["../node_modules/@figma"], "types": ["plugin-typings"], "skipLibCheck": true
+  },
+  "files": ["../figma-plugin/code.js", "figma-check.d.ts"]
+}
